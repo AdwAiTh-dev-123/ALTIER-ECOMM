@@ -1,10 +1,12 @@
 import Category from "../../models/Category.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const softDeleteCategory = async (id) => {
   const category = await Category.findById(id);
   if (!category) {
-    const err = new Error("Category not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.CATEGORY.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 

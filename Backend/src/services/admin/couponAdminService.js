@@ -5,6 +5,8 @@ import {
 } from "../../utils/paginationHelper.js";
 
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const createNewCoupon = async ({
   code,
   description = "",
@@ -27,10 +29,8 @@ export const createNewCoupon = async ({
   });
 
   if (existing) {
-    const err = new Error(
-      `Coupon with code "${normalizedCode}" already exists.`,
-    );
-    err.statusCode = 409;
+    const err = new Error(`Coupon with code "${normalizedCode}" already exists.`);
+    err.statusCode = HTTP_STATUS.CONFLICT;
     throw err;
   }
 
@@ -115,8 +115,8 @@ export const fetchAllCoupons = async (query = {}) => {
 export const toggleCouponActiveStatus = async (couponId) => {
   const coupon = await Coupon.findOne({ _id: couponId, isDeleted: false });
   if (!coupon) {
-    const err = new Error("Coupon not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.COUPON.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -135,8 +135,8 @@ export const softDeleteCoupon = async (couponId) => {
   );
 
   if (!coupon) {
-    const err = new Error("Coupon not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.COUPON.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -161,8 +161,8 @@ export const updateExistingCoupon = async (
 ) => {
   const coupon = await Coupon.findOne({ _id: couponId, isDeleted: false });
   if (!coupon) {
-    const err = new Error("Coupon not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.COUPON.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -176,10 +176,8 @@ export const updateExistingCoupon = async (
   });
 
   if (existing) {
-    const err = new Error(
-      `Coupon with code "${normalizedCode}" already exists.`,
-    );
-    err.statusCode = 409;
+    const err = new Error(`Coupon with code "${normalizedCode}" already exists.`);
+    err.statusCode = HTTP_STATUS.CONFLICT;
     throw err;
   }
 

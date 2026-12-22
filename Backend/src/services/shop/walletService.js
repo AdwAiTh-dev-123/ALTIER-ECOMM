@@ -2,6 +2,8 @@ import crypto from "crypto";
 import Wallet from "../../models/Wallet.js";
 import { razorpayInstance } from "../../config/razorpay.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const getOrCreateWallet = async (userId) => {
   let wallet = await Wallet.findOne({ user: userId });
 
@@ -23,16 +25,14 @@ export const initiateAddMoney = async ({ userId, amount }) => {
   const parsedAmount = Number(amount);
 
   if (!parsedAmount || isNaN(parsedAmount) || parsedAmount < 1) {
-    const err = new Error("Amount must be at least 1");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.WALLET.MIN_AMOUNT);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (parsedAmount > MAX_WALLET_TOPUP) {
-    const err = new Error(
-      `Wallet amount cannot exceed ₹${MAX_WALLET_TOPUP.toLocaleString("en-IN")} per transaction.`,
-    );
-    err.statusCode = 400;
+    const err = new Error(`Wallet amount cannot exceed ₹${MAX_WALLET_TOPUP.toLocaleString("en-IN")} per transaction.`);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -52,9 +52,9 @@ export const initiateAddMoney = async ({ userId, amount }) => {
     };
   } catch (rzpErr) {
     const err = new Error(
-      rzpErr.error?.description || "Payment gateway rejected the top-up order.",
+      rzpErr.error?.description || MESSAGES.COMMON.PAYMENT_GATEWAY_REJECTED,
     );
-    err.statusCode = 400;
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 };
@@ -72,8 +72,8 @@ export const verifyAndCreditWallet = async ({
   const expectedSignature = hmac.digest("hex");
 
   if (expectedSignature !== razorpaySignature) {
-    const err = new Error("Invalid payment signature.Verification failed");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.ORDER.INVALID_PAYMENT_SIGNATURE);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

@@ -1,5 +1,12 @@
 import Order from "../../models/Order.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  RETURN_REQUEST_STATUS,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const requestOrderReturn = async ({
   orderId,
   userId,
@@ -8,31 +15,29 @@ export const requestOrderReturn = async ({
 }) => {
   const order = await Order.findOne({ orderId, user: userId });
   if (!order) {
-    const err = new Error("Order not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ORDER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
-  if (order.orderStatus !== "Delivered") {
-    const err = new Error(
-      "Only delivered orders are eligible for return requests.",
-    );
-    err.statusCode = 400;
+  if (order.orderStatus !== ORDER_STATUS.DELIVERED) {
+    const err = new Error(MESSAGES.ORDER.RETURN_ONLY_DELIVERED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
-  order.orderStatus = "Return Requested";
+  order.orderStatus = ORDER_STATUS.RETURN_REQUESTED;
 
   order.returnRequest = {
     isRequested: true,
     reason,
     comment: comment || "",
-    status: "Pending",
+    status: RETURN_REQUEST_STATUS.PENDING,
     requestedAt: new Date(),
   };
 
   order.statusHistory.push({
-    status: "Return Requested",
+    status: ORDER_STATUS.RETURN_REQUESTED,
     timestamp: new Date(),
     comment: `Return requested by customer. Reason: ${reason}`,
     updatedBy: "Customer",

@@ -1,6 +1,7 @@
 import Order from "../../models/Order.js";
 import { getPagination } from "../../utils/paginationHelper.js";
 
+import { ORDER_STATUS, PAYMENT_STATUS } from "../../constants/index.js";
 const buildDateFilter = (dateRange, startDate, endDate) => {
   const now = new Date();
   let start;
@@ -97,11 +98,11 @@ const buildDateFilter = (dateRange, startDate, endDate) => {
 
 export const enrichOrderWithRefunds = (order) => {
   let refundAmount = 0;
-  if (order.paymentStatus === "Refunded") {
+  if (order.paymentStatus === PAYMENT_STATUS.REFUNDED) {
     refundAmount = order.pricing?.totalAmount || 0;
-  } else if (order.paymentStatus === "Partially Refunded") {
+  } else if (order.paymentStatus === PAYMENT_STATUS.PARTIALLY_REFUNDED) {
     refundAmount = (order.items || []).reduce((sum, item) => {
-      if (item.status === "Cancelled" || item.status === "Returned") {
+      if (item.status === ORDER_STATUS.CANCELLED || item.status === ORDER_STATUS.RETURNED) {
         return sum + (item.itemTotal || 0);
       }
       return sum;
@@ -109,14 +110,14 @@ export const enrichOrderWithRefunds = (order) => {
   }
 
   const activeItemsCount = (order.items || []).reduce((sum, item) => {
-    if (item.status !== "Cancelled" && item.status !== "Returned") {
+    if (item.status !== ORDER_STATUS.CANCELLED && item.status !== ORDER_STATUS.RETURNED) {
       return sum + (item.quantity || 1);
     }
     return sum;
   }, 0);
 
   const returnedItemsCount = (order.items || []).reduce((sum, item) => {
-    if (item.status === "Returned") {
+    if (item.status === ORDER_STATUS.RETURNED) {
       return sum + (item.quantity || 1);
     }
     return sum;
@@ -156,7 +157,7 @@ export const fetchSalesReportService = async (query = {}, isExport = false) => {
     matchFilter.orderStatus = status;
   } else {
     // When viewing all valid orders, exclude fully cancelled orders, but include returned ones
-    matchFilter.orderStatus = { $ne: "Cancelled" };
+    matchFilter.orderStatus = { $ne: ORDER_STATUS.CANCELLED };
   }
 
   if (paymentMethod && paymentMethod !== "all") {
@@ -175,7 +176,7 @@ export const fetchSalesReportService = async (query = {}, isExport = false) => {
             input: "$items",
             as: "item",
             cond: {
-              $not: { $in: ["$$item.status", ["Cancelled", "Returned"]] },
+              $not: { $in: ["$$item.status", [ORDER_STATUS.CANCELLED, ORDER_STATUS.RETURNED]] },
             },
           },
         },
@@ -183,14 +184,14 @@ export const fetchSalesReportService = async (query = {}, isExport = false) => {
           $filter: {
             input: "$items",
             as: "item",
-            cond: { $eq: ["$$item.status", "Returned"] },
+            cond: { $eq: ["$$item.status", ORDER_STATUS.RETURNED] },
           },
         },
         refundedItems: {
           $filter: {
             input: "$items",
             as: "item",
-            cond: { $in: ["$$item.status", ["Cancelled", "Returned"]] },
+            cond: { $in: ["$$item.status", [ORDER_STATUS.CANCELLED, ORDER_STATUS.RETURNED]] },
           },
         },
       },
@@ -207,7 +208,7 @@ export const fetchSalesReportService = async (query = {}, isExport = false) => {
           $cond: [
             {
               $or: [
-                { $eq: ["$orderStatus", "Returned"] },
+                { $eq: ["$orderStatus", ORDER_STATUS.RETURNED] },
                 { $gt: [{ $size: "$returnedItems" }, 0] },
               ],
             },
@@ -219,11 +220,11 @@ export const fetchSalesReportService = async (query = {}, isExport = false) => {
           $switch: {
             branches: [
               {
-                case: { $eq: ["$paymentStatus", "Refunded"] },
+                case: { $eq: ["$paymentStatus", PAYMENT_STATUS.REFUNDED] },
                 then: "$pricing.totalAmount",
               },
               {
-                case: { $eq: ["$paymentStatus", "Partially Refunded"] },
+                case: { $eq: ["$paymentStatus", PAYMENT_STATUS.PARTIALLY_REFUNDED] },
                 then: { $sum: "$refundedItems.itemTotal" },
               },
             ],

@@ -1,19 +1,21 @@
 import mongoose from "mongoose";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateCodOrder = (req, res, next) => {
   const { addressId } = req.body;
 
   if (!addressId) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Shipping address ID is required to place an order.",
+      message: MESSAGES.ADDRESS.ID_REQUIRED,
     });
   }
 
   if (!mongoose.Types.ObjectId.isValid(addressId)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Invalid shipping address ID.",
+      message: MESSAGES.ADDRESS.INVALID_ID,
     });
   }
 
@@ -35,10 +37,10 @@ export const validateRazorpayVerify = (req, res, next) => {
     !razorpaySignature ||
     !orderId
   ) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
       message:
-        "Missing Razorpay verification parameters (order ID, payment ID, or signature).",
+        MESSAGES.ORDER.MISSING_RAZORPAY_PARAMS,
     });
   }
   next();
@@ -47,15 +49,15 @@ export const validateRazorpayVerify = (req, res, next) => {
 export const validateReturnRequest = (req, res, next) => {
   const { reason, comment } = req.body;
   if (!reason || reason.trim().length === 0) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "A return reason is required.",
+      message: MESSAGES.ORDER.RETURN_REASON_REQUIRED,
     });
   }
   if (comment && comment.length > 500) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Comment must not exceed 500 characters.",
+      message: MESSAGES.ORDER.COMMENT_TOO_LONG,
     });
   }
   next();

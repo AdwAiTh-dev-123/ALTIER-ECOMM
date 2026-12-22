@@ -1,24 +1,26 @@
+import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
+
 export const adminMiddleware = async (req, res, next) => {
   try {
     if (!req.user) {
-      return res.status(401).json({
+      return res.status(HTTP_STATUS.UNAUTHORIZED).json({
         success: false,
-        message: "Authentication required",
+        message: MESSAGES.COMMON.AUTH_REQUIRED,
       });
     }
 
     if (req.user.role !== "admin") {
-      return res.status(403).json({
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
         success: false,
-        message: "Forbidden: Admin privilages required",
+        message: MESSAGES.COMMON.ADMIN_PRIVILEGES_REQUIRED,
       });
     }
 
     next();
   } catch (err) {
-    return res.status(500).json({
+    return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
       success: false,
-      message: "Authentication failed",
+      message: MESSAGES.COMMON.AUTH_FAILED,
     });
   }
 };

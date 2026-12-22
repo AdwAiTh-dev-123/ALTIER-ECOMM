@@ -8,6 +8,7 @@ import {
   getPagination,
   formatPaginatedResponse,
 } from "../../utils/paginationHelper.js";
+import { HTTP_STATUS, MESSAGES, PRODUCT_GENDER_VALUES } from "../../constants/index.js";
 
 export const fetchStorefrontCategoryList = async () => {
   return Category.find({ isListed: true, isDeleted: { $ne: true } })
@@ -51,9 +52,7 @@ export const fetchStorefrontProductsCatalog = async (query = {}) => {
     productMatch.category = { $in: activeCategoryIds };
   }
 
-  const allowedGenders = ["Men", "Women", "Kids"];
-
-  if (gender !== "all" && allowedGenders.includes(gender)) {
+  if (gender !== "all" && PRODUCT_GENDER_VALUES.includes(gender)) {
     productMatch.gender = gender;
   }
 
@@ -214,8 +213,8 @@ export const fetchStorefrontProductById = async (id) => {
     .lean();
 
   if (!product) {
-    const err = new Error("Product not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.PRODUCT.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 

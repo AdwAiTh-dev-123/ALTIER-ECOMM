@@ -7,10 +7,12 @@ import {
 } from "../../services/admin/index.js";
 import { generatePdfInvoice } from "../../utils/invoicePdfGenerator.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const getAllAdminOrders = async (req, res, next) => {
   try {
     const result = await fetchAllOrdersForAdmin(req.query);
-    return res.status(200).json({ success: true, ...result });
+    return res.status(HTTP_STATUS.OK).json({ success: true, ...result });
   } catch (err) {
     next(err);
   }
@@ -19,7 +21,7 @@ export const getAllAdminOrders = async (req, res, next) => {
 export const getAdminOrderById = async (req, res, next) => {
   try {
     const order = await fetchAdminOrderById(req.params.id);
-    return res.status(200).json({ success: true, order });
+    return res.status(HTTP_STATUS.OK).json({ success: true, order });
   } catch (err) {
     next(err);
   }
@@ -52,7 +54,7 @@ export const updateOrderStatus = async (req, res, next) => {
       comment: req.body.comment,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: `Order status successfully updated to "${status}".`,
       order,
@@ -84,9 +86,9 @@ export const reviewReturnRequest = async (req, res, next) => {
       });
     }
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: `Return request processed successfully.`,
+      message: MESSAGES.ORDER.RETURN_PROCESSED,
       order,
     });
   } catch (err) {

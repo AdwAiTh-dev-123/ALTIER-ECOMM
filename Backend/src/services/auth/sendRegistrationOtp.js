@@ -3,13 +3,13 @@ import User from "../../models/User.js";
 import Otp from "../../models/Otp.js";
 import sendEmail from "../../utils/sendEmail.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const sendRegistrationOtp = async (email) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
-    const err = new Error(
-      "An account with this email already exists. Sign in instead",
-    );
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.AUTH.EMAIL_EXISTS_SIGN_IN);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

@@ -1,5 +1,6 @@
 import Category from "../../models/Category.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const createSlug = (text) =>
   text
     .toLowerCase()
@@ -15,8 +16,8 @@ export const createNewCategory = async ({ name, description, isListed }) => {
   });
 
   if (existing) {
-    const err = new Error("A category with this name already exists");
-    err.statusCode = 409;
+    const err = new Error(MESSAGES.CATEGORY.ALREADY_EXISTS);
+    err.statusCode = HTTP_STATUS.CONFLICT;
     throw err;
   }
 

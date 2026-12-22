@@ -5,6 +5,7 @@ import {
   getPagination,
   formatPaginatedResponse,
 } from "../../utils/paginationHelper.js";
+import { PRODUCT_GENDER_VALUES } from "../../constants/index.js";
 
 export const fetchAllAdminProducts = async (query) => {
   const { skip, limit } = getPagination(query, 10);
@@ -33,11 +34,10 @@ export const fetchAllAdminProducts = async (query) => {
     }
   }
 
-  const allowedGenders = ["Men", "Women", "Kids"];
   if (
     query.gender &&
     query.gender !== "all" &&
-    allowedGenders.includes(query.gender)
+    PRODUCT_GENDER_VALUES.includes(query.gender)
   ) {
     filter.gender = query.gender;
   }

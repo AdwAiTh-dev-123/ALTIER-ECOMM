@@ -4,6 +4,8 @@ import {
   formatPaginatedResponse,
 } from "../../utils/paginationHelper.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const createNewOffer = async ({
   name,
   offerType,
@@ -17,20 +19,20 @@ export const createNewOffer = async ({
   const end = new Date(endDate);
 
   if (end <= start) {
-    const err = new Error("Offer end date must be after start date.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.OFFER.END_AFTER_START);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (offerType === "PRODUCT" && !productId) {
-    const err = new Error("Please select a product for this product offer.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.OFFER.PRODUCT_REQUIRED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (offerType === "CATEGORY" && !categoryId) {
-    const err = new Error("Please select a category for this category offer.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.OFFER.CATEGORY_REQUIRED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -65,27 +67,27 @@ export const updateExistingOffer = async (
   const end = new Date(endDate);
 
   if (end <= start) {
-    const err = new Error("Offer end date must be after start date.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.OFFER.END_AFTER_START);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (offerType === "PRODUCT" && !productId) {
-    const err = new Error("Please select a product for this product offer.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.OFFER.PRODUCT_REQUIRED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (offerType === "CATEGORY" && !categoryId) {
-    const err = new Error("Please select a category for this category offer.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.OFFER.CATEGORY_REQUIRED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   const offer = await Offer.findOne({ _id: id, isDeleted: false });
   if (!offer) {
-    const err = new Error("Offer not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.OFFER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -170,8 +172,8 @@ export const fetchAllOffers = async (query = {}) => {
 export const toggleOfferStatus = async (id) => {
   const offer = await Offer.findOne({ _id: id, isDeleted: false });
   if (!offer) {
-    const err = new Error("Offer not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.OFFER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -188,8 +190,8 @@ export const deleteOffer = async (id) => {
   );
 
   if (!offer) {
-    const err = new Error("Offer not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.OFFER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 

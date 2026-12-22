@@ -5,6 +5,8 @@ import Offer from "../../models/Offer.js";
 import { calculateBestOffer } from "../../utils/offerHelper.js";
 import { getOrCreateCart } from "./getOrCreateCart.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const addItemToCart = async ({
   userId,
   productId,
@@ -20,8 +22,8 @@ export const addItemToCart = async ({
   }).populate("category");
 
   if (!product) {
-    const err = new Error("This product is no longer available");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.PRODUCT.UNAVAILABLE);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -30,10 +32,8 @@ export const addItemToCart = async ({
     !product.category.isListed ||
     product.category.isDeleted
   ) {
-    const err = new Error(
-      "The category for this product is currently unavailable",
-    );
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.CATEGORY.UNAVAILABLE);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -45,14 +45,14 @@ export const addItemToCart = async ({
   });
 
   if (!variant) {
-    const err = new Error("Item variant is no longer available");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.CART.ITEM_UNAVAILABLE);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
   if (variant.stock <= 0) {
-    const err = new Error("This item is out of stock");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.PRODUCT.OUT_OF_STOCK);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -87,7 +87,7 @@ export const addItemToCart = async ({
     const newQty = cart.items[itemIndex].quantity + qty;
     if (newQty > variant.stock) {
       const err = new Error(`Only ${variant.stock} units available in stock`);
-      err.statusCode = 400;
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
     cart.items[itemIndex].quantity = newQty;
@@ -95,7 +95,7 @@ export const addItemToCart = async ({
   } else {
     if (qty > variant.stock) {
       const err = new Error(`Only ${variant.stock} units available in stock`);
-      err.statusCode = 400;
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
     cart.items.push({

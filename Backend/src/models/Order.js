@@ -1,3 +1,12 @@
+import {
+  ORDER_STATUS,
+  ORDER_STATUS_VALUES,
+  PAYMENT_STATUS,
+  PAYMENT_STATUS_VALUES,
+  PAYMENT_METHOD_VALUES,
+  RETURN_REQUEST_STATUS,
+  RETURN_REQUEST_STATUS_VALUES,
+} from "../constants/index.js";
 import mongoose from "mongoose";
 
 const OrderItemSchema = new mongoose.Schema(
@@ -22,17 +31,8 @@ const OrderItemSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: [
-        "Pending",
-        "Confirmed",
-        "Shipped",
-        "Out for Delivery",
-        "Delivered",
-        "Cancelled",
-        "Return Requested",
-        "Returned",
-      ],
-      default: "Confirmed",
+      enum: ORDER_STATUS_VALUES,
+      default: ORDER_STATUS.CONFIRMED,
     },
     cancellation: {
       reason: {
@@ -49,8 +49,8 @@ const OrderItemSchema = new mongoose.Schema(
       comment: { type: String, default: null },
       status: {
         type: String,
-        enum: ["None", "Pending", "Approved", "Rejected"],
-        default: "None",
+        enum: RETURN_REQUEST_STATUS_VALUES,
+        default: RETURN_REQUEST_STATUS.NONE,
       },
       requestedAt: {
         type: Date,
@@ -108,13 +108,13 @@ const OrderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ["COD", "RAZORPAY", "WALLET"],
+      enum: PAYMENT_METHOD_VALUES,
       required: true,
     },
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Failed", "Refunded", "Partially Refunded"],
-      default: "Pending",
+      enum: PAYMENT_STATUS_VALUES,
+      default: PAYMENT_STATUS.PENDING,
       index: true,
     },
     razorpayDetails: {
@@ -124,19 +124,11 @@ const OrderSchema = new mongoose.Schema(
     },
     orderStatus: {
       type: String,
-      enum: [
-        "Pending",
-        "Confirmed",
-        "Shipped",
-        "Out for Delivery",
-        "Delivered",
-        "Cancelled",
-        "Return Requested",
-        "Returned",
-      ],
-      default: "Pending",
+      enum: ORDER_STATUS_VALUES,
+      default: ORDER_STATUS.PENDING,
       index: true,
     },
+
     cancellation: {
       reason: { type: String, default: null },
       cancelledAt: { type: Date, default: null },
@@ -145,8 +137,8 @@ const OrderSchema = new mongoose.Schema(
       reason: { type: String, default: null },
       status: {
         type: String,
-        enum: ["None", "Pending", "Approved", "Rejected"],
-        default: "None",
+        enum: RETURN_REQUEST_STATUS_VALUES,
+        default: RETURN_REQUEST_STATUS.NONE,
       },
       requestedAt: { type: Date, default: null },
       reviewedAt: { type: Date, default: null },

@@ -2,6 +2,8 @@ import crypto from "crypto";
 import bcrypt from "bcrypt";
 import User from "../../models/User.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const resetPasswordWithToken = async ({ token, password }) => {
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
   const user = await User.findOne({
@@ -10,10 +12,8 @@ export const resetPasswordWithToken = async ({ token, password }) => {
   });
 
   if (!user) {
-    const err = new Error(
-      "Password reset link is invalid or has expired. Please request a new one.",
-    );
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.AUTH.PASSWORD_RESET_INVALID);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

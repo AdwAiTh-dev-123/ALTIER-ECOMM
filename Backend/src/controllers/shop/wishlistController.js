@@ -5,11 +5,13 @@ import {
   clearEntireWishlist,
 } from "../../services/shop/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const getWishlist = async (req, res, next) => {
   try {
     const products = await fetchUserWishlist(req.user._id);
     return res
-      .status(200)
+      .status(HTTP_STATUS.OK)
       .json({ success: true, count: products.length, data: products });
   } catch (err) {
     next(err);
@@ -23,9 +25,9 @@ export const toggleWishlist = async (req, res, next) => {
       productId: req.body.productId,
       variantId: req.body.variantId,
     });
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: isAdded ? "Added to wishlist" : "Removed from wishlist",
+      message: isAdded ? MESSAGES.WISHLIST.ADDED : MESSAGES.WISHLIST.REMOVED,
       isWishlisted: isAdded,
       count,
     });
@@ -42,8 +44,8 @@ export const moveToBag = async (req, res, next) => {
       variantId: req.body.variantId,
     });
     return res
-      .status(200)
-      .json({ success: true, message: "Item moved to your bag", data: cart });
+      .status(HTTP_STATUS.OK)
+      .json({ success: true, message: MESSAGES.WISHLIST.MOVED_TO_BAG, data: cart });
   } catch (err) {
     next(err);
   }
@@ -53,8 +55,8 @@ export const clearWishlist = async (req, res, next) => {
   try {
     await clearEntireWishlist(req.user._id);
     return res
-      .status(200)
-      .json({ success: true, message: "Wishlist cleared successfully" });
+      .status(HTTP_STATUS.OK)
+      .json({ success: true, message: MESSAGES.WISHLIST.CLEARED });
   } catch (err) {
     next(err);
   }

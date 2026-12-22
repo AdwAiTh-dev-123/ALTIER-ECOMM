@@ -1,10 +1,12 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateResetPassword = (req, res, next) => {
   const { token, password } = req.body;
 
   if (!token || !password) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Reset token and password are required",
+      message: MESSAGES.AUTH.RESET_TOKEN_AND_PASSWORD_REQUIRED,
     });
   }
 
@@ -16,10 +18,10 @@ export const validateResetPassword = (req, res, next) => {
     /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
   if (!isSecure) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
       message:
-        "New password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character",
+        MESSAGES.AUTH.WEAK_PASSWORD,
     });
   }
 

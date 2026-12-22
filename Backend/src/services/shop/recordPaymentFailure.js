@@ -1,5 +1,12 @@
 import Order from "../../models/Order.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const recordPaymentFailure = async ({
   userId,
   orderId,
@@ -13,19 +20,19 @@ export const recordPaymentFailure = async ({
 
   const order = await Order.findOne(query);
   if (!order) {
-    const err = new Error("Order record not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ORDER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
   // 1. Set paymentStatus to "Failed" (valid enum value in schema)
-  order.paymentStatus = "Failed";
+  order.paymentStatus = PAYMENT_STATUS.FAILED;
 
   // 2. Add history record without breaking orderStatus enum
   order.statusHistory.push({
-    status: order.orderStatus || "Pending",
+    status: order.orderStatus || ORDER_STATUS.PENDING,
     timestamp: new Date(),
-    comment: errorDescription || "Payment failed or dismissed by user",
+    comment: errorDescription || MESSAGES.COMMON.PAYMENT_FAILED_DEFAULT,
     updatedBy: "Customer",
   });
 

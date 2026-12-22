@@ -1,11 +1,13 @@
 import User from "../../models/User.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const updateUserProfile = async ({ userId, name }) => {
   const user = await User.findById(userId);
 
   if (!user) {
-    const err = new Error("User account not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.AUTH.USER_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 

@@ -1,10 +1,12 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateLogin = (req, res, next) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Email and Password are required",
+      message: MESSAGES.AUTH.EMAIL_AND_PASSWORD_REQUIRED,
     });
   }
 
@@ -12,9 +14,9 @@ export const validateLogin = (req, res, next) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(trimmedEmail)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Please enter a valid email address",
+      message: MESSAGES.AUTH.INVALID_EMAIL,
     });
   }
 

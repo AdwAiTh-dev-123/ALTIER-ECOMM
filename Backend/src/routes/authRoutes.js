@@ -27,6 +27,7 @@ import {
   validateUpdateProfile,
 } from "../validators/auth/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
 const imageFileFilter = (req, file, cb) => {
   const allowedMimeTypes = [
     "image/jpeg",
@@ -37,10 +38,8 @@ const imageFileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    const error = new Error(
-      "Only .jpg, .jpeg, .png, and .webp images are allowed.",
-    );
-    error.statusCode = 400;
+    const error = new Error(MESSAGES.COMMON.ALLOWED_IMAGE_FORMATS);
+    error.statusCode = HTTP_STATUS.BAD_REQUEST;
     cb(error, false);
   }
 };

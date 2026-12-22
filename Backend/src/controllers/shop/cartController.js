@@ -6,10 +6,11 @@ import {
   clearEntireCart,
 } from "../../services/shop/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const getCart = async (req, res, next) => {
   try {
     const cart = await getOrCreateCart(req.user._id);
-    return res.status(200).json({ success: true, data: cart });
+    return res.status(HTTP_STATUS.OK).json({ success: true, data: cart });
   } catch (err) {
     next(err);
   }
@@ -18,9 +19,9 @@ const getCart = async (req, res, next) => {
 const addToCart = async (req, res, next) => {
   try {
     if (req.user.role === "admin") {
-      return res.status(403).json({
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
         success: false,
-        message: "Administrators cannot add items to cart",
+        message: MESSAGES.CART.ADMIN_CANNOT_ADD,
       });
     }
 
@@ -32,9 +33,9 @@ const addToCart = async (req, res, next) => {
       quantity,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Item added to bag successfully",
+      message: MESSAGES.CART.ITEM_ADDED,
       data: cart,
     });
   } catch (err) {
@@ -51,9 +52,9 @@ const updateCartQuantity = async (req, res, next) => {
       quantity,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Quantity updated successfully",
+      message: MESSAGES.CART.QUANTITY_UPDATED,
       data: cart,
     });
   } catch (err) {
@@ -68,9 +69,9 @@ const removeFromCart = async (req, res, next) => {
       variantId: req.params.variantId,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Item removed from bag",
+      message: MESSAGES.CART.ITEM_REMOVED,
       data: cart,
     });
   } catch (err) {
@@ -81,9 +82,9 @@ const removeFromCart = async (req, res, next) => {
 const clearCart = async (req, res, next) => {
   try {
     await clearEntireCart(req.user._id);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Cart cleared successfully",
+      message: MESSAGES.CART.CLEARED,
     });
   } catch (err) {
     next(err);

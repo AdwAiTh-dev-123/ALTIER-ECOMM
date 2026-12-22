@@ -2,19 +2,19 @@ import crypto from "crypto";
 import User from "../../models/User.js";
 import sendEmail from "../../utils/sendEmail.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const sendPasswordResetLink = async (email) => {
   const user = await User.findOne({ email }).select("+password");
   if (!user) {
-    const err = new Error("No account found with this email address");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.AUTH.NO_ACCOUNT_WITH_EMAIL);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
   if (!user.password && user.googleId) {
-    const err = new Error(
-      "This account uses Google Sign-In. Please sign in with Google.",
-    );
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.AUTH.GOOGLE_SIGN_IN_ACCOUNT);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

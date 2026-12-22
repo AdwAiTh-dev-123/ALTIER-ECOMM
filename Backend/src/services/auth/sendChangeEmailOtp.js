@@ -3,24 +3,26 @@ import User from "../../models/User.js";
 import Otp from "../../models/Otp.js";
 import sendEmail from "../../utils/sendEmail.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const sendChangeEmailOtp = async ({ userId, newEmail }) => {
   const user = await User.findById(userId);
   if (!user) {
-    const err = new Error("User account not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.AUTH.USER_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
   if (user.email.toLowerCase() === newEmail.toLowerCase()) {
-    const err = new Error("New email cannot be the same as your current email");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.AUTH.SAME_EMAIL);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   const existingUser = await User.findOne({ email: newEmail.toLowerCase() });
   if (existingUser) {
-    const err = new Error("An account with this email already exists");
-    err.statusCode = 409;
+    const err = new Error(MESSAGES.AUTH.EMAIL_EXISTS);
+    err.statusCode = HTTP_STATUS.CONFLICT;
     throw err;
   }
 

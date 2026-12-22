@@ -2,6 +2,8 @@ import Cart from "../../models/Cart.js";
 import Variant from "../../models/Variant.js";
 import { getOrCreateCart } from "./getOrCreateCart.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const updateCartItemQuantity = async ({
   userId,
   variantId,
@@ -9,8 +11,8 @@ export const updateCartItemQuantity = async ({
 }) => {
   const cart = await Cart.findOne({ user: userId });
   if (!cart) {
-    const err = new Error("Cart not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.CART.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -19,15 +21,15 @@ export const updateCartItemQuantity = async ({
   );
 
   if (itemIndex === -1) {
-    const err = new Error("Item not found in your cart");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.CART.ITEM_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
   const variant = await Variant.findById(variantId);
   if (!variant || variant.stock < quantity) {
     const err = new Error(`Only ${variant?.stock || 0} units available`);
-    err.statusCode = 400;
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

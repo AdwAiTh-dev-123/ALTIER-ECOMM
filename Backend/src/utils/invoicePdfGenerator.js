@@ -1,4 +1,9 @@
 import PDFDocument from "pdfkit";
+import {
+  ORDER_STATUS,
+  PAYMENT_METHOD,
+  PAYMENT_STATUS,
+} from "../constants/index.js";
 
 // Helper date formatter
 const formatDate = (dateStr) => {
@@ -78,7 +83,7 @@ export const generatePdfInvoice = (order) => {
         .text(`Payment Method: `, 210, metaY + 7, { continued: true });
       doc
         .font("Helvetica")
-        .text(`${order.paymentMethod || "COD"} (${order.paymentStatus || "Pending"})`, {
+        .text(`${order.paymentMethod || PAYMENT_METHOD.COD} (${order.paymentStatus || PAYMENT_STATUS.PENDING})`, {
           continued: false,
         });
 
@@ -87,7 +92,7 @@ export const generatePdfInvoice = (order) => {
         .text(`Order Status: `, 420, metaY + 7, { continued: true });
       doc
         .font("Helvetica")
-        .text(order.orderStatus || "Confirmed", { continued: false });
+        .text(order.orderStatus || ORDER_STATUS.CONFIRMED, { continued: false });
 
       // 3. Addresses Section (Two Columns)
       const addrY = 124;
@@ -189,13 +194,13 @@ export const generatePdfInvoice = (order) => {
 
         // Item variant info & status tag
         let subtitle = `Color: ${item.color || "Standard"} | Size: ${item.size || "Standard"}`;
-        if (item.status === "Cancelled" || item.status === "Returned") {
+        if (item.status === ORDER_STATUS.CANCELLED || item.status === ORDER_STATUS.RETURNED) {
           subtitle += `  [${item.status.toUpperCase()}]`;
         }
 
         doc
           .fillColor(
-            item.status === "Cancelled" || item.status === "Returned"
+            item.status === ORDER_STATUS.CANCELLED || item.status === ORDER_STATUS.RETURNED
               ? "#dc2626"
               : "#78716c",
           )
@@ -245,11 +250,11 @@ export const generatePdfInvoice = (order) => {
 
       // Compute refunds if any
       let refundAmount = 0;
-      if (order.paymentStatus === "Refunded") {
+      if (order.paymentStatus === PAYMENT_STATUS.REFUNDED) {
         refundAmount = order.pricing?.totalAmount || 0;
-      } else if (order.paymentStatus === "Partially Refunded") {
+      } else if (order.paymentStatus === PAYMENT_STATUS.PARTIALLY_REFUNDED) {
         refundAmount = items.reduce((sum, it) => {
-          if (it.status === "Cancelled" || it.status === "Returned") {
+          if (it.status === ORDER_STATUS.CANCELLED || it.status === ORDER_STATUS.RETURNED) {
             return sum + (it.itemTotal || 0);
           }
           return sum;

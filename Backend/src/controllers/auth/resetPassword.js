@@ -1,14 +1,15 @@
 import { resetPasswordWithToken } from "../../services/auth/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const resetPassword = async (req, res, next) => {
   try {
     const { token, password } = req.body;
     await resetPasswordWithToken({ token, password });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message:
-        "Password reset successful! Please sign in with your new password",
+        MESSAGES.AUTH.PASSWORD_RESET_SUCCESS,
     });
   } catch (err) {
     next(err);

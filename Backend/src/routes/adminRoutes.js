@@ -56,6 +56,7 @@ import {
   removeOffer,
 } from "../controllers/admin/offerAdminController.js";
 
+import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
@@ -69,10 +70,8 @@ const upload = multer({
     if (allowedMimeTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      const error = new Error(
-        "Unsupported file format. Please upload JPG, PNG, or WebP images.",
-      );
-      error.statusCode = 400;
+      const error = new Error(MESSAGES.COMMON.UNSUPPORTED_IMAGE_FORMAT);
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
       cb(error, false);
     }
   },
@@ -113,9 +112,9 @@ router.delete("/products/:id", deleteProduct);
 router.post("/upload-image", upload.single("image"), async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
-        message: "No image file provided",
+        message: MESSAGES.COMMON.NO_IMAGE_PROVIDED,
       });
     }
 
@@ -123,12 +122,12 @@ router.post("/upload-image", upload.single("image"), async (req, res) => {
       req.file.buffer,
       "altier/products",
     );
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       url: secureUrl,
     });
   } catch (err) {
-    return res.status(500).json({
+    return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: err.message,
     });

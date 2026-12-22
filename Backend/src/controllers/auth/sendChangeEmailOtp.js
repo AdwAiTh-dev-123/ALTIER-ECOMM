@@ -1,5 +1,6 @@
 import { sendChangeEmailOtp } from "../../services/auth/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const sendChangeEmailOtpController = async (req, res, next) => {
   try {
     const { newEmail } = req.body;
@@ -8,9 +9,9 @@ const sendChangeEmailOtpController = async (req, res, next) => {
       newEmail,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Verification code sent to your new email address",
+      message: MESSAGES.AUTH.CHANGE_EMAIL_OTP_SENT,
     });
   } catch (err) {
     next(err);

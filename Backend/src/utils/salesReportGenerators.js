@@ -1,5 +1,10 @@
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
+import {
+  ORDER_STATUS,
+  PAYMENT_METHOD,
+  PAYMENT_STATUS,
+} from "../constants/index.js";
 
 //Format date helper (DD/MM/YYYY)
 
@@ -112,7 +117,7 @@ export const generateExcelSalesReport = async (orders, summary, dateRange) => {
       customer:
         order.shippingAddress?.fullName || order.user?.name || "Customer",
       paymentMethod: order.paymentMethod,
-      paymentStatus: order.paymentStatus || "Pending",
+      paymentStatus: order.paymentStatus || PAYMENT_STATUS.PENDING,
       status: order.orderStatus,
       itemsCount: order.activeItemsCount ?? (order.items?.length || 0),
       grossTotal: order.pricing?.totalAmount || 0,
@@ -236,8 +241,8 @@ export const generatePdfSalesReport = (orders, summary, dateRange) => {
           tableY,
           { width: 85 },
         );
-        doc.text(order.paymentMethod || "COD", 258, tableY, { width: 58 });
-        doc.text(order.orderStatus || "Pending", 318, tableY, { width: 62 });
+        doc.text(order.paymentMethod || PAYMENT_METHOD.COD, 258, tableY, { width: 58 });
+        doc.text(order.orderStatus || ORDER_STATUS.PENDING, 318, tableY, { width: 62 });
         doc.text(
           `INR ${Number(order.pricing?.totalAmount || 0).toLocaleString("en-IN")}`,
           382,

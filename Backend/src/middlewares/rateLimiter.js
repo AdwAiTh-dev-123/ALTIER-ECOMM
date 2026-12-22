@@ -1,4 +1,5 @@
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
 // 1. General limiter for all API requests
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes window
@@ -6,9 +7,9 @@ export const globalLimiter = rateLimit({
   standardHeaders: "draft-8", // Returns standard `RateLimit-*` headers
   legacyHeaders: false, // Disables legacy `X-RateLimit-*` headers
   message: {
-    status: 429,
+    status: HTTP_STATUS.TOO_MANY_REQUESTS,
     message:
-      "Too many requests from this IP, please try again after 15 minutes.",
+      MESSAGES.COMMON.TOO_MANY_REQUESTS,
   },
 });
 
@@ -19,9 +20,9 @@ export const authLimiter = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
-    status: 429,
+    status: HTTP_STATUS.TOO_MANY_REQUESTS,
     message:
-      "Too many authentication attempts. Please try again after 15 minutes.",
+      MESSAGES.COMMON.TOO_MANY_AUTH_ATTEMPTS,
   },
 });
 
@@ -49,7 +50,7 @@ export const loginLimiter = rateLimit({
         )
       : 15;
 
-    return res.status(429).json({
+    return res.status(HTTP_STATUS.TOO_MANY_REQUESTS).json({
       success: false,
       message: `Too many failed login attempts. Your account has been temporarily locked to prevent unauthorized access. Please try again in ${minutesLeft} minute(s).`,
       attemptsLeft: 0,

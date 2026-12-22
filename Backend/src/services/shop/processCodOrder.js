@@ -4,6 +4,14 @@ import Variant from "../../models/Variant.js";
 import Address from "../../models/Address.js";
 import { validateAndCalculateCoupon, markCouponAsUsed } from "./index.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  PAYMENT_METHOD,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const processCodOrder = async ({
   userId,
   addressId,
@@ -11,8 +19,8 @@ export const processCodOrder = async ({
 }) => {
   const address = await Address.findOne({ _id: addressId, user: userId });
   if (!address) {
-    const err = new Error("Delivery address not found.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ADDRESS.DELIVERY_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -24,8 +32,8 @@ export const processCodOrder = async ({
     .populate("items.variant");
 
   if (!cart || cart.items.length === 0) {
-    const err = new Error("Your shopping bag is empty.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.CART.EMPTY);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -35,24 +43,18 @@ export const processCodOrder = async ({
   for (const item of cart.items) {
     const { product, variant, quantity } = item;
     if (!product || product.isDeleted || !product.isListed) {
-      const err = new Error(
-        `Product "${product?.name || "An item in your bag"}" is no longer available. Please update your bag.`,
-      );
-      err.statusCode = 400;
+      const err = new Error(`Product "${product?.name || "An item in your bag"}" is no longer available. Please update your bag.`);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
     if (!variant || variant.isDeleted || !variant.isListed) {
-      const err = new Error(
-        `The selected style for "${product.name}" is no longer listed.`,
-      );
-      err.statusCode = 400;
+      const err = new Error(`The selected style for "${product.name}" is no longer listed.`);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
     if (variant.stock < quantity) {
-      const err = new Error(
-        `Insufficient stock for "${product.name}" (${variant.size}). Only ${variant.stock} left in stock.`,
-      );
-      err.statusCode = 400;
+      const err = new Error(`Insufficient stock for "${product.name}" (${variant.size}). Only ${variant.stock} left in stock.`);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
     subtotal += item.price * quantity;
@@ -88,10 +90,8 @@ export const processCodOrder = async ({
       { new: true },
     );
     if (!updated) {
-      const err = new Error(
-        "Inventory changed during checkout. Please review your bag.",
-      );
-      err.statusCode = 400;
+      const err = new Error(MESSAGES.ORDER.INVENTORY_CHANGED);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
   }
@@ -119,9 +119,9 @@ export const processCodOrder = async ({
       totalAmount,
     },
     coupon: couponResult.hasCoupon ? couponResult.coupon._id : null,
-    paymentMethod: "COD",
-    paymentStatus: "Pending",
-    orderStatus: "Confirmed",
+    paymentMethod: PAYMENT_METHOD.COD,
+    paymentStatus: PAYMENT_STATUS.PENDING,
+    orderStatus: ORDER_STATUS.CONFIRMED,
   });
   await Cart.findOneAndUpdate({ user: userId }, { $set: { items: [] } });
   return order;

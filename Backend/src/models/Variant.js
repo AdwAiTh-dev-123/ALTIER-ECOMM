@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+import { PRODUCT_SIZES } from "../constants/index.js";
 const VariantSchema = mongoose.Schema(
   {
     product: {
@@ -16,7 +17,7 @@ const VariantSchema = mongoose.Schema(
     size: {
       type: String,
       required: true,
-      enum: ["XS", "S", "M", "L", "XL", "XXL", "Free Size"],
+      enum: PRODUCT_SIZES,
     },
     price: {
       type: Number,

@@ -1,10 +1,12 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateRegister = (req, res, next) => {
   const { name, email, password, otp } = req.body;
 
   if (!name || !email || !password || !otp) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Name,email,password and verification code is required",
+      message: MESSAGES.AUTH.REGISTER_FIELDS_REQUIRED,
     });
   }
 
@@ -16,17 +18,17 @@ export const validateRegister = (req, res, next) => {
     trimmedName.length > 50 ||
     !/^[a-zA-Z\s'-]+$/.test(trimmedName)
   ) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Please enter a valid full name (2-50 alphabetic characters).",
+      message: MESSAGES.AUTH.INVALID_FULL_NAME,
     });
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(trimmedEmail)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Please enter a valid email address.",
+      message: MESSAGES.AUTH.INVALID_EMAIL,
     });
   }
 
@@ -38,10 +40,10 @@ export const validateRegister = (req, res, next) => {
     /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
   if (!isSecure) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
       message:
-        "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.",
+        MESSAGES.AUTH.WEAK_PASSWORD,
     });
   }
 

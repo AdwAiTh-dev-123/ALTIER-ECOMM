@@ -1,10 +1,12 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateChangeEmail = (req, res, next) => {
   const { newEmail, otp } = req.body;
 
   if (!newEmail || !otp) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Both new email address and verification code are required",
+      message: MESSAGES.AUTH.NEW_EMAIL_AND_OTP_REQUIRED,
     });
   }
 
@@ -12,17 +14,17 @@ export const validateChangeEmail = (req, res, next) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(trimmedEmail)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Please provide a valid email address",
+      message: MESSAGES.AUTH.INVALID_EMAIL,
     });
   }
 
   const trimmedOtp = otp.toString().trim();
   if (!/^\d{6}$/.test(trimmedOtp)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Verification code must be exactly 6 digits",
+      message: MESSAGES.AUTH.INVALID_OTP_LENGTH,
     });
   }
 
