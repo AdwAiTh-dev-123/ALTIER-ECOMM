@@ -3,6 +3,8 @@ import Cart from "../../models/Cart.js";
 import Variant from "../../models/Variant.js";
 import Product from "../../models/Product.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const fetchUserWishlist = async (userId) => {
   let wishlist = await Wishlist.findOne({ user: userId })
     .populate({
@@ -52,8 +54,8 @@ export const toggleProductWishlist = async ({
     isDeleted: { $ne: true },
   });
   if (!product) {
-    const err = new Error("Product not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.PRODUCT.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -115,8 +117,8 @@ export const moveWishlistItemToCart = async ({
     isDeleted: { $ne: true },
   });
   if (!variant || variant.stock < 1) {
-    const err = new Error("Selected item is currently out of stock");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.WISHLIST.OUT_OF_STOCK);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

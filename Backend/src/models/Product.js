@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { PRODUCT_GENDER, PRODUCT_GENDER_VALUES } from "../constants/index.js";
 
 const ProductSchema = mongoose.Schema(
   {
@@ -21,8 +22,8 @@ const ProductSchema = mongoose.Schema(
     },
     gender: {
       type: String,
-      enum: ["Men", "Women", "Kids"],
-      default: "Men",
+      enum: PRODUCT_GENDER_VALUES,
+      default: PRODUCT_GENDER.MEN,
       required: true,
       index: true,
     },

@@ -1,3 +1,4 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const logOut = async (req, res) => {
   const isProduction = process.env.NODE_ENV === "production";
 
@@ -7,9 +8,9 @@ const logOut = async (req, res) => {
     sameSite: isProduction ? "none" : "lax",
   });
 
-  res.status(200).json({
+  res.status(HTTP_STATUS.OK).json({
     success: true,
-    message: "Logged out successfully",
+    message: MESSAGES.AUTH.LOGOUT_SUCCESS,
   });
 };
 

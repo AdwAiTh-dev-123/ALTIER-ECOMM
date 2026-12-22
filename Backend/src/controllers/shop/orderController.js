@@ -12,6 +12,8 @@ import {
 } from "../../services/shop/index.js";
 import { generatePdfInvoice } from "../../utils/invoicePdfGenerator.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const createCodOrder = async (req, res, next) => {
   try {
     const order = await processCodOrder({
@@ -19,9 +21,9 @@ export const createCodOrder = async (req, res, next) => {
       addressId: req.body.addressId,
       couponCode: req.body.couponCode,
     });
-    return res.status(201).json({
+    return res.status(HTTP_STATUS.CREATED).json({
       success: true,
-      message: "Order placed successfully!",
+      message: MESSAGES.ORDER.PLACED,
       order,
     });
   } catch (err) {
@@ -38,7 +40,7 @@ export const createRazorpayOrder = async (req, res, next) => {
       retryOrderId,
       couponCode,
     });
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       ...result,
     });
@@ -63,9 +65,9 @@ export const verifyRazorpayPayment = async (req, res, next) => {
       razorpaySignature,
       orderId,
     });
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Payment verified successfully!",
+      message: MESSAGES.ORDER.PAYMENT_VERIFIED,
       order,
     });
   } catch (err) {
@@ -81,9 +83,9 @@ export const handleRazorpayFailure = async (req, res, next) => {
       orderId,
       errorDescription,
     });
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Payment failure recorded",
+      message: MESSAGES.ORDER.PAYMENT_FAILURE_RECORDED,
       order,
     });
   } catch (err) {
@@ -97,7 +99,7 @@ export const getOrderById = async (req, res, next) => {
       orderId: req.params.id,
       user: req.user,
     });
-    return res.status(200).json({ success: true, order });
+    return res.status(HTTP_STATUS.OK).json({ success: true, order });
   } catch (err) {
     next(err);
   }
@@ -131,7 +133,7 @@ export const getUserOrders = async (req, res, next) => {
       userId: req.user._id,
       query: req.query,
     });
-    return res.status(200).json({ success: true, ...data });
+    return res.status(HTTP_STATUS.OK).json({ success: true, ...data });
   } catch (err) {
     next(err);
   }
@@ -144,9 +146,9 @@ export const cancelOrder = async (req, res, next) => {
       userId: req.user._id,
       reason: req.body.reason,
     });
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Order cancelled successfully",
+      message: MESSAGES.ORDER.CANCELLED,
       order,
     });
   } catch (err) {
@@ -162,9 +164,9 @@ export const requestReturn = async (req, res, next) => {
       reason: req.body.reason,
       comment: req.body.comment,
     });
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Return request submitted successfully",
+      message: MESSAGES.ORDER.RETURN_REQUESTED,
       order,
     });
   } catch (err) {
@@ -181,9 +183,9 @@ export const cancelItemInOrder = async (req, res, next) => {
       reason: req.body.reason,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Item cancelled successfully",
+      message: MESSAGES.ORDER.ITEM_CANCELLED,
       order,
     });
   } catch (err) {
@@ -201,9 +203,9 @@ export const requestItemReturnInOrder = async (req, res, next) => {
       comment: req.body.comment,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Return request for item submitted successfully",
+      message: MESSAGES.ORDER.ITEM_RETURN_REQUESTED,
       order,
     });
   } catch (err) {

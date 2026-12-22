@@ -2,6 +2,7 @@ import { OAuth2Client } from "google-auth-library";
 import User from "../../models/User.js";
 import generateToken from "../../utils/tokenHelper.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export const authenticateWithGoogle = async (idToken) => {
@@ -17,8 +18,8 @@ export const authenticateWithGoogle = async (idToken) => {
 
     if (user) {
         if (user.isBlocked) {
-            const err = new Error("Your account has been suspended by an administrator");
-            err.statusCode = 403;
+            const err = new Error(MESSAGES.AUTH.ACCOUNT_SUSPENDED);
+            err.statusCode = HTTP_STATUS.FORBIDDEN;
             throw err;
         }
 

@@ -5,11 +5,13 @@ import {
 } from "../../services/shop/walletService.js";
 import { processWalletOrder } from "../../services/shop/processWalletOrder.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const getWallet = async (req, res, next) => {
   try {
     const wallet = await getOrCreateWallet(req.user._id);
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       wallet,
     });
@@ -26,7 +28,7 @@ export const createWalletTopupOrder = async (req, res, next) => {
       amount,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       ...result,
     });
@@ -48,7 +50,7 @@ export const verifyWalletTopup = async (req, res, next) => {
       razorpaySignature,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: `₹${amount} added to your wallet successfully!`,
       wallet,
@@ -65,9 +67,9 @@ export const createWalletOrder = async (req, res, next) => {
       addressId: req.body.addressId,
       couponCode: req.body.couponCode,
     });
-    return res.status(201).json({
+    return res.status(HTTP_STATUS.CREATED).json({
       success: true,
-      message: "Order placed successfully using wallet!",
+      message: MESSAGES.ORDER.PLACED_WALLET,
       order,
     });
   } catch (err) {

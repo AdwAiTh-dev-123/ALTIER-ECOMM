@@ -1,17 +1,19 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateChangePassword = (req, res, next) => {
   const { currentPassword, newPassword, confirmPassword } = req.body;
 
   if (!newPassword || !confirmPassword) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "New password and confirmation password are required",
+      message: MESSAGES.AUTH.NEW_PASSWORD_REQUIRED,
     });
   }
 
   if (newPassword !== confirmPassword) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "New password and confirmation password do not match",
+      message: MESSAGES.AUTH.NEW_PASSWORD_MISMATCH,
     });
   }
 
@@ -23,10 +25,10 @@ export const validateChangePassword = (req, res, next) => {
     /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
 
   if (!isSecure) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
       message:
-        "New password must be at least 8 characters long and contain uppercase, lowercase, numbers, and special characters.",
+        MESSAGES.AUTH.WEAK_PASSWORD,
     });
   }
 

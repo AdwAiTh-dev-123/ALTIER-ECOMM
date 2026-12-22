@@ -1,5 +1,6 @@
 import { registerUser } from "../../services/auth/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const register = async (req, res, next) => {
   try {
     const { name, email, password, otp } = req.body;
@@ -20,9 +21,9 @@ const register = async (req, res, next) => {
       sameSite: isProduction ? "none" : "lax",
     });
 
-    return res.status(201).json({
+    return res.status(HTTP_STATUS.CREATED).json({
       success: true,
-      message: "User Registered Successfully",
+      message: MESSAGES.AUTH.REGISTER_SUCCESS,
       token,
       user,
     });

@@ -1,6 +1,8 @@
 import Coupon from "../../../models/Coupon.js";
 import Cart from "../../../models/Cart.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../../constants/index.js";
+
 export const validateAndCalculateCoupon = async ({
   couponCode,
   userId,
@@ -24,10 +26,8 @@ export const validateAndCalculateCoupon = async ({
   });
 
   if (!coupon) {
-    const err = new Error(
-      `Coupon "${normalizedCode}" is invalid or does not exist.`,
-    );
-    err.statusCode = 404;
+    const err = new Error(`Coupon "${normalizedCode}" is invalid or does not exist.`);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -35,13 +35,13 @@ export const validateAndCalculateCoupon = async ({
   const now = new Date();
   if (now < new Date(coupon.startDate)) {
     const err = new Error(`Coupon "${normalizedCode}" is not active yet.`);
-    err.statusCode = 400;
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (now > new Date(coupon.endDate)) {
     const err = new Error(`Coupon "${normalizedCode}" has expired.`);
-    err.statusCode = 400;
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -51,7 +51,7 @@ export const validateAndCalculateCoupon = async ({
   );
   if (alreadyUsed) {
     const err = new Error(`You have already used coupon "${normalizedCode}"`);
-    err.statusCode = 400;
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -67,8 +67,8 @@ export const validateAndCalculateCoupon = async ({
   }
 
   if (!cart || !cart.items || cart.items.length === 0) {
-    const err = new Error("Your shopping bag is empty.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.CART.EMPTY);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -119,18 +119,14 @@ export const validateAndCalculateCoupon = async ({
     coupon.minPurchaseAmount > 0 &&
     totalSubtotal < coupon.minPurchaseAmount
   ) {
-    const err = new Error(
-      `Coupon "${normalizedCode}" requires a minimum subtotal of ₹${coupon.minPurchaseAmount}.`,
-    );
-    err.statusCode = 400;
+    const err = new Error(`Coupon "${normalizedCode}" requires a minimum subtotal of ₹${coupon.minPurchaseAmount}.`);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   if (eligibleSubtotal === 0) {
-    const err = new Error(
-      `Coupon "${normalizedCode}" is not applicable to any items in your bag.`,
-    );
-    err.statusCode = 400;
+    const err = new Error(`Coupon "${normalizedCode}" is not applicable to any items in your bag.`);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 

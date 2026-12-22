@@ -6,13 +6,14 @@ import {
   softDeleteCategory,
 } from "../../services/admin/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const createCategory = async (req, res, next) => {
   try {
     const { name, description, isListed } = req.body;
     const category = await createNewCategory({ name, description, isListed });
-    return res.status(201).json({
+    return res.status(HTTP_STATUS.CREATED).json({
       success: true,
-      message: "Category created Successfully",
+      message: MESSAGES.CATEGORY.CREATED,
       data: category,
     });
   } catch (err) {
@@ -23,7 +24,7 @@ const createCategory = async (req, res, next) => {
 const getAllCategories = async (req, res, next) => {
   try {
     const result = await fetchAllCategories(req.query);
-    return res.status(200).json(result);
+    return res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
   }
@@ -32,7 +33,7 @@ const getAllCategories = async (req, res, next) => {
 const toggleCategoryListing = async (req, res, next) => {
   try {
     const { category, stats } = await toggleCategoryListingStatus(req.params.id);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: `Category successfully ${category.isListed ? "Listed" : "Unlisted"}`,
       data: category,
@@ -46,7 +47,7 @@ const toggleCategoryListing = async (req, res, next) => {
 const deleteCategory = async (req, res, next) => {
   try {
     const { categoryName, stats } = await softDeleteCategory(req.params.id);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: `Category ${categoryName} deleted successfully`,
       stats,
@@ -67,9 +68,9 @@ const updateCategory = async (req, res, next) => {
       isListed,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Category updated successfully",
+      message: MESSAGES.CATEGORY.UPDATED,
       data: category,
     });
   } catch (err) {

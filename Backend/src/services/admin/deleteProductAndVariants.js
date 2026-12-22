@@ -1,11 +1,13 @@
 import Product from "../../models/Product.js";
 import Variant from "../../models/Variant.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const deleteProductAndVariants = async (id) => {
     const product = await Product.findById(id);
     if (!product) {
-        const err = new Error("Product not found");
-        err.statusCode = 404;
+        const err = new Error(MESSAGES.PRODUCT.NOT_FOUND);
+        err.statusCode = HTTP_STATUS.NOT_FOUND;
         throw err;
     }
 

@@ -2,49 +2,54 @@ import Order from "../../models/Order.js";
 import Variant from "../../models/Variant.js";
 import { creditWalletRefund } from "./walletService.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const cancelOrderItem = async ({ orderId, itemId, userId, reason }) => {
   const order = await Order.findOne({ orderId, user: userId });
   if (!order) {
-    const err = new Error("Order not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ORDER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
-  if (["Shipped", "Delivered", "Cancelled"].includes(order.orderStatus)) {
-    const err = new Error(
-      `Items cannot be cancelled once the order is ${order.orderStatus.toLowerCase()}.`,
-    );
-    err.statusCode = 400;
+  if ([ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED, ORDER_STATUS.CANCELLED].includes(order.orderStatus)) {
+    const err = new Error(`Items cannot be cancelled once the order is ${order.orderStatus.toLowerCase()}.`);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   const item = order.items.id(itemId);
   if (!item) {
-    const err = new Error("Item not found in this order.");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ORDER.ITEM_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
-  if (item.status === "Cancelled") {
-    const err = new Error("This item has already been cancelled.");
-    err.statusCode = 400;
+  if (item.status === ORDER_STATUS.CANCELLED) {
+    const err = new Error(MESSAGES.ORDER.ALREADY_CANCELLED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
-  if (order.orderStatus === "Confirmed") {
+  if (order.orderStatus === ORDER_STATUS.CONFIRMED) {
     await Variant.findByIdAndUpdate(item.variant, {
       $inc: { stock: item.quantity },
     });
   }
 
-  item.status = "Cancelled";
+  item.status = ORDER_STATUS.CANCELLED;
   item.cancellation = {
     reason: reason || "Cancelled by customer",
     cancelledAt: new Date(),
   };
 
   const isPaid =
-    order.paymentStatus === "Paid" ||
-    order.paymentStatus === "Partially Refunded";
+    order.paymentStatus === PAYMENT_STATUS.PAID ||
+    order.paymentStatus === PAYMENT_STATUS.PARTIALLY_REFUNDED;
   if (isPaid) {
     await creditWalletRefund({
       userId: order.user,
@@ -54,9 +59,9 @@ export const cancelOrderItem = async ({ orderId, itemId, userId, reason }) => {
     });
   }
 
-  const activeItems = order.items.filter((i) => i.status !== "Cancelled");
+  const activeItems = order.items.filter((i) => i.status !== ORDER_STATUS.CANCELLED);
   if (activeItems.length === 0) {
-    order.orderStatus = "Cancelled";
+    order.orderStatus = ORDER_STATUS.CANCELLED;
     order.cancellation = {
       reason: "All items in order were cancelled",
       cancelledAt: new Date(),
@@ -70,9 +75,9 @@ export const cancelOrderItem = async ({ orderId, itemId, userId, reason }) => {
         reason: `Refund for shipping fee on cancelled Order #${order.orderId}`,
       });
     }
-    order.paymentStatus = isPaid ? "Refunded" : order.paymentStatus;
+    order.paymentStatus = isPaid ? PAYMENT_STATUS.REFUNDED : order.paymentStatus;
   } else if (isPaid) {
-    order.paymentStatus = "Partially Refunded";
+    order.paymentStatus = PAYMENT_STATUS.PARTIALLY_REFUNDED;
   }
 
   order.statusHistory.push({

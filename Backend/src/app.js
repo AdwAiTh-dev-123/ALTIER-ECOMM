@@ -7,6 +7,7 @@ import shopRoutes from "./routes/shopRoutes.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import { globalLimiter } from "./middlewares/rateLimiter.js";
 
+import { HTTP_STATUS } from "./constants/index.js";
 const app = express();
 
 const allowedOrigins = [
@@ -42,7 +43,7 @@ app.use((req, res, next) => {
   const error = new Error(
     `Resource not found on this server: ${req.method} ${req.originalUrl}`,
   );
-  error.statusCode = 404;
+  error.statusCode = HTTP_STATUS.NOT_FOUND;
   next(error);
 });
 

@@ -2,6 +2,8 @@ import crypto from "crypto";
 import User from "../../models/User.js";
 import Otp from "../../models/Otp.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const changeUserEmail = async ({ userId, newEmail, otp }) => {
   const hashSubmitOtp = crypto.createHash("sha256").update(otp).digest("hex");
   const recordOtp = await Otp.findOne({
@@ -10,8 +12,8 @@ export const changeUserEmail = async ({ userId, newEmail, otp }) => {
   });
 
   if (!recordOtp) {
-    const err = new Error("Invalid or expired verification code");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.AUTH.INVALID_OR_EXPIRED_OTP);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -19,24 +21,22 @@ export const changeUserEmail = async ({ userId, newEmail, otp }) => {
     Date.now() - new Date(recordOtp.createdAt).getTime() > 5 * 60 * 1000;
   if (isExpired) {
     await Otp.deleteMany({ email: newEmail });
-    const err = new Error(
-      "Verification code has expired. Please request a new one",
-    );
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.AUTH.OTP_EXPIRED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
   const existingUser = await User.findOne({ email: newEmail });
   if (existingUser && existingUser._id.toString() !== userId.toString()) {
-    const err = new Error("An account with this email already exists");
-    err.statusCode = 409;
+    const err = new Error(MESSAGES.AUTH.EMAIL_EXISTS);
+    err.statusCode = HTTP_STATUS.CONFLICT;
     throw err;
   }
 
   const user = await User.findById(userId);
   if (!user) {
-    const err = new Error("User account not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.AUTH.USER_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 

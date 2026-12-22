@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
+import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
+
 export const authMiddleware = async (req, res, next) => {
   try {
     let token;
@@ -15,9 +17,9 @@ export const authMiddleware = async (req, res, next) => {
     }
 
     if (!token) {
-      return res.status(401).json({
+      return res.status(HTTP_STATUS.UNAUTHORIZED).json({
         success: false,
-        message: "Authentication required. Token is missing or invalid",
+        message: MESSAGES.COMMON.AUTH_REQUIRED_TOKEN,
       });
     }
 
@@ -26,27 +28,27 @@ export const authMiddleware = async (req, res, next) => {
     const user = await User.findById(jwtVerify.id);
 
     if (!user) {
-      return res.status(401).json({
+      return res.status(HTTP_STATUS.UNAUTHORIZED).json({
         success: false,
-        message: "Authentication required. Token is missing or invalid",
+        message: MESSAGES.COMMON.AUTH_REQUIRED_TOKEN,
       });
     }
 
     if (user.isBlocked) {
       res.clearCookie("token", { httpOnly: true });
-      return res.status(403).json({
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
         success: false,
         isBlocked: true,
-        message: "Account access has been restricted by administrator",
+        message: MESSAGES.COMMON.ACCOUNT_RESTRICTED,
       });
     }
 
     req.user = user;
     next();
   } catch (err) {
-    return res.status(401).json({
+    return res.status(HTTP_STATUS.UNAUTHORIZED).json({
       success: false,
-      message: "Session expired or invalid token",
+      message: MESSAGES.COMMON.SESSION_EXPIRED,
     });
   }
 };

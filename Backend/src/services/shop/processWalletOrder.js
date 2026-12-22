@@ -6,6 +6,14 @@ import Wallet from "../../models/Wallet.js";
 import { getOrCreateWallet } from "./walletService.js";
 import { validateAndCalculateCoupon, markCouponAsUsed } from "./index.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  PAYMENT_METHOD,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const processWalletOrder = async ({
   userId,
   addressId,
@@ -13,8 +21,8 @@ export const processWalletOrder = async ({
 }) => {
   const address = await Address.findOne({ _id: addressId, user: userId });
   if (!address) {
-    const err = new Error("Delivery address not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ADDRESS.DELIVERY_NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
@@ -26,8 +34,8 @@ export const processWalletOrder = async ({
     .populate("items.variant");
 
   if (!cart || cart.items.length === 0) {
-    const err = new Error("Your shipping bag is empty");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.CART.EMPTY);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -38,10 +46,8 @@ export const processWalletOrder = async ({
   for (const item of cart.items) {
     const { product, variant, quantity } = item;
     if (!product || product.isDeleted || !product.isListed) {
-      const err = new Error(
-        `Item "${product?.name || "Selected garment"}" is no longer available.`,
-      );
-      err.statusCode = 400;
+      const err = new Error(`Item "${product?.name || "Selected garment"}" is no longer available.`);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
     if (
@@ -50,10 +56,8 @@ export const processWalletOrder = async ({
       !variant.isListed ||
       variant.stock < quantity
     ) {
-      const err = new Error(
-        `Item "${product.name}" is unavailable or has insufficient stock.`,
-      );
-      err.statusCode = 400;
+      const err = new Error(`Item "${product.name}" is unavailable or has insufficient stock.`);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
 
@@ -88,10 +92,8 @@ export const processWalletOrder = async ({
   const wallet = await getOrCreateWallet(userId);
 
   if (wallet.balance < totalAmount) {
-    const err = new Error(
-      `Insufficient wallet balance. Total is ₹${totalAmount}, but your wallet has ₹${wallet.balance}.`,
-    );
-    err.statusCode = 400;
+    const err = new Error(`Insufficient wallet balance. Total is ₹${totalAmount}, but your wallet has ₹${wallet.balance}.`);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -116,10 +118,8 @@ export const processWalletOrder = async ({
   );
 
   if (!debitedWallet) {
-    const err = new Error(
-      "Failed to debit wallet. Please ensure balance is sufficient.",
-    );
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.WALLET.DEBIT_FAILED);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -147,10 +147,8 @@ export const processWalletOrder = async ({
           },
         },
       );
-      const err = new Error(
-        "Stock changed during payment. Your wallet has been refunded.",
-      );
-      err.statusCode = 400;
+      const err = new Error(MESSAGES.ORDER.STOCK_CHANGED_REFUNDED);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
   }
@@ -179,9 +177,9 @@ export const processWalletOrder = async ({
       totalAmount,
     },
     coupon: couponResult.hasCoupon ? couponResult.coupon._id : null,
-    paymentMethod: "WALLET",
-    paymentStatus: "Paid",
-    orderStatus: "Confirmed",
+    paymentMethod: PAYMENT_METHOD.WALLET,
+    paymentStatus: PAYMENT_STATUS.PAID,
+    orderStatus: ORDER_STATUS.CONFIRMED,
   });
 
   await Cart.findOneAndUpdate({ user: userId }, { $set: { items: [] } });

@@ -5,11 +5,12 @@ import {
   toggleProductListingStatus,
   deleteProductAndVariants,
 } from "../../services/admin/index.js";
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 
 const getAllProducts = async (req, res, next) => {
   try {
     const result = await fetchAllAdminProducts(req.query);
-    return res.status(200).json(result);
+    return res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
   }
@@ -26,9 +27,9 @@ const createProductWithVariants = async (req, res, next) => {
       gender,
     });
 
-    return res.status(201).json({
+    return res.status(HTTP_STATUS.CREATED).json({
       success: true,
-      message: "Product created successfully",
+      message: MESSAGES.PRODUCT.CREATED,
       ...result,
     });
   } catch (err) {
@@ -49,9 +50,9 @@ const updateProductWithVariants = async (req, res, next) => {
       gender,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Product updated successfully",
+      message: MESSAGES.PRODUCT.UPDATED,
       ...result,
     });
   } catch (err) {
@@ -62,7 +63,7 @@ const updateProductWithVariants = async (req, res, next) => {
 const toggleProductListing = async (req, res, next) => {
   try {
     const product = await toggleProductListingStatus(req.params.id);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: `Product is now ${product.isListed ? "Listed" : "Unlisted"}`,
       data: product,
@@ -75,9 +76,9 @@ const toggleProductListing = async (req, res, next) => {
 const deleteProduct = async (req, res, next) => {
   try {
     await deleteProductAndVariants(req.params.id);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Product and associated variants deleted successfully",
+      message: MESSAGES.PRODUCT.DELETED,
     });
   } catch (err) {
     next(err);

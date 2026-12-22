@@ -1,3 +1,4 @@
+import { HTTP_STATUS, ORDER_STATUS_VALUES, MESSAGES } from "../../constants/index.js";
 import mongoose from "mongoose";
 
 const isValidOrderId = (id) => {
@@ -13,26 +14,16 @@ export const validateOrderStatusUpdate = (req, res, next) => {
   const status = req.body.status || req.body.newStatus;
 
   if (!isValidOrderId(id)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "invalid order ID",
+      message: MESSAGES.ORDER.INVALID_ID,
     });
   }
 
-  const allowedStatuses = [
-    "Pending",
-    "Confirmed",
-    "Shipped",
-    "Out for Delivery",
-    "Delivered",
-    "Cancelled",
-    "Return Requested",
-    "Returned",
-  ];
-  if (!status || !allowedStatuses.includes(status)) {
-    return res.status(400).json({
+  if (!status || !ORDER_STATUS_VALUES.includes(status)) {
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: `Invalid order status. Allowed values: ${allowedStatuses.join(", ")}`,
+      message: `Invalid order status. Allowed values: ${ORDER_STATUS_VALUES.join(", ")}`,
     });
   }
 
@@ -46,16 +37,16 @@ export const validateReturnReview = (req, res, next) => {
   const decision = req.body.decision || req.body.action;
 
   if (!isValidOrderId(id)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Invalid order ID",
+      message: MESSAGES.ORDER.INVALID_ID,
     });
   }
 
   if (targetItemId && typeof targetItemId !== "string") {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Invalid item ID",
+      message: MESSAGES.ORDER.INVALID_ITEM_ID,
     });
   }
 
@@ -63,9 +54,9 @@ export const validateReturnReview = (req, res, next) => {
   const isRejected = decision && /^(rejected|reject)$/i.test(decision.trim());
 
   if (!decision || (!isApproved && !isRejected)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: 'Decision must be either "Approved" or "Rejected".',
+      message: MESSAGES.ORDER.INVALID_RETURN_DECISION,
     });
   }
 

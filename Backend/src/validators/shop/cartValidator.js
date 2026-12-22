@@ -1,11 +1,13 @@
 import mongoose from "mongoose";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateAddToCart = (req, res, next) => {
   const { productId, variantId, quantity } = req.body;
   if (!productId || !variantId) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Product ID and Variant ID are required.",
+      message: MESSAGES.CART.PRODUCT_AND_VARIANT_REQUIRED,
     });
   }
 
@@ -13,18 +15,18 @@ export const validateAddToCart = (req, res, next) => {
     !mongoose.Types.ObjectId.isValid(productId) ||
     !mongoose.Types.ObjectId.isValid(variantId)
   ) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Invalid product or variant id.",
+      message: MESSAGES.CART.INVALID_PRODUCT_OR_VARIANT_ID,
     });
   }
 
   if (quantity !== undefined) {
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
-      return res.status(400).json({
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
-        message: "Quantity must be an integer between 1 and 10.",
+        message: MESSAGES.CART.QUANTITY_RANGE,
       });
     }
     req.body.quantity = qty;
@@ -35,22 +37,22 @@ export const validateAddToCart = (req, res, next) => {
 export const validateUpdateCartQuantity = (req, res, next) => {
   const { variantId, quantity } = req.body;
   if (!variantId || quantity === undefined) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Variant ID and target quantity are required.",
+      message: MESSAGES.CART.VARIANT_AND_QUANTITY_REQUIRED,
     });
   }
   if (!mongoose.Types.ObjectId.isValid(variantId)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Invalid variant ID.",
+      message: MESSAGES.CART.INVALID_VARIANT_ID,
     });
   }
   const qty = Number(quantity);
   if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Quantity must be between 1 and 10.",
+      message: MESSAGES.CART.QUANTITY_RANGE,
     });
   }
 

@@ -1,5 +1,6 @@
 import { changeUserEmail } from "../../services/auth/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const changeEmailController = async (req, res, next) => {
   try {
     const { newEmail, otp } = req.body;
@@ -9,9 +10,9 @@ const changeEmailController = async (req, res, next) => {
       otp,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Email address updated successfully",
+      message: MESSAGES.AUTH.EMAIL_UPDATED,
       user: updatedUser,
     });
   } catch (err) {

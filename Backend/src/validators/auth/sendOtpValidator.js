@@ -1,10 +1,12 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateSendOtp = (req,res,next) => {
     const {email} = req.body;
 
     if(!email){
-        return res.status(400).json({
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
             success:false,
-            message:"Email address is required"
+            message:MESSAGES.AUTH.EMAIL_REQUIRED
         })
     }
 
@@ -12,9 +14,9 @@ export const validateSendOtp = (req,res,next) => {
     const emailRegex  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if(!emailRegex.test(trimmedEmail)){
-        return res.status(400).json({
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
             success:false,
-            message:"Please provide a valid email address"
+            message:MESSAGES.AUTH.INVALID_EMAIL
         })
     }
 

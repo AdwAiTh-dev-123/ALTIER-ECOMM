@@ -4,6 +4,8 @@ import {
   formatPaginatedResponse,
 } from "../../utils/paginationHelper.js";
 
+import { ORDER_STATUS, PAYMENT_STATUS } from "../../constants/index.js";
+
 export const fetchUserOrdersList = async ({ userId, query }) => {
   const { page, limit, skip } = getPagination(query, 10);
   const filter = { user: userId };
@@ -13,11 +15,11 @@ export const fetchUserOrdersList = async ({ userId, query }) => {
   if (status && status.toUpperCase() !== "ALL") {
     if (status.toUpperCase() === "ACTIVE") {
       filter.orderStatus = {
-        $in: ["Pending", "Confirmed", "Shipped", "Out for Delivery"],
+        $in: [ORDER_STATUS.PENDING, ORDER_STATUS.CONFIRMED, ORDER_STATUS.SHIPPED, ORDER_STATUS.OUT_FOR_DELIVERY],
       };
-      filter.paymentStatus = { $ne: "Failed" };
+      filter.paymentStatus = { $ne: PAYMENT_STATUS.FAILED };
     } else if (status.toUpperCase() === "FAILED") {
-      filter.paymentStatus = "Failed";
+      filter.paymentStatus = PAYMENT_STATUS.FAILED;
     } else {
       filter.orderStatus = status;
     }

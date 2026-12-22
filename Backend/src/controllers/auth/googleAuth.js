@@ -1,12 +1,13 @@
 import { authenticateWithGoogle } from "../../services/auth/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const googleAuth = async (req, res, next) => {
   try {
     const { idToken } = req.body;
     if (!idToken) {
-      return res.status(400).json({
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
-        message: "Google authentication token is required",
+        message: MESSAGES.AUTH.GOOGLE_TOKEN_REQUIRED,
       });
     }
 
@@ -21,9 +22,9 @@ const googleAuth = async (req, res, next) => {
       sameSite: isProduction ? "none" : "lax",
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Successfully authenticated with Google",
+      message: MESSAGES.AUTH.GOOGLE_AUTH_SUCCESS,
       token,
       user,
     });

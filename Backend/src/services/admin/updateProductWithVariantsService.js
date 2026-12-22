@@ -5,6 +5,7 @@ import {
   deleteFromCloudinary,
 } from "../../config/cloudinary.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 const generateSlug = (text) =>
   text
     .toLowerCase()
@@ -21,8 +22,8 @@ export const updateProductWithVariantsService = async ({
 }) => {
   const product = await Product.findOne({ _id: id, isDeleted: { $ne: true } });
   if (!product) {
-    const err = new Error("Product not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.PRODUCT.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 

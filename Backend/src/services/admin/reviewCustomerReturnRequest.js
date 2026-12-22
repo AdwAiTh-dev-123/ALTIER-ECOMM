@@ -2,6 +2,14 @@ import Order from "../../models/Order.js";
 import Variant from "../../models/Variant.js";
 import { creditWalletRefund } from "../shop/walletService.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  RETURN_REQUEST_STATUS,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const reviewCustomerReturnRequest = async ({
   id,
   decision,
@@ -12,18 +20,18 @@ export const reviewCustomerReturnRequest = async ({
   });
 
   if (!order) {
-    const err = new Error("Order not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ORDER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
   const isApproved = decision.toUpperCase().startsWith("APPROV");
 
   if (isApproved) {
-    order.orderStatus = "Returned";
+    order.orderStatus = ORDER_STATUS.RETURNED;
     order.returnRequest = {
       ...order.returnRequest,
-      status: "Approved",
+      status: RETURN_REQUEST_STATUS.APPROVED,
       reviewedAt: new Date(),
       adminNote: adminNotes || "Return approved by Admin",
     };
@@ -32,8 +40,8 @@ export const reviewCustomerReturnRequest = async ({
         $inc: { stock: item.quantity },
       });
     }
-    if (order.paymentStatus === "Paid") {
-      order.paymentStatus = "Refunded";
+    if (order.paymentStatus === PAYMENT_STATUS.PAID) {
+      order.paymentStatus = PAYMENT_STATUS.REFUNDED;
 
       await creditWalletRefund({
         userId: order.user,
@@ -43,10 +51,10 @@ export const reviewCustomerReturnRequest = async ({
       });
     }
   } else {
-    order.orderStatus = "Delivered";
+    order.orderStatus = ORDER_STATUS.DELIVERED;
     order.returnRequest = {
       ...order.returnRequest,
-      status: "Rejected",
+      status: RETURN_REQUEST_STATUS.REJECTED,
       reviewedAt: new Date(),
       adminNote: adminNotes || "Return rejected by Admin",
     };

@@ -4,6 +4,13 @@ import Cart from "../../models/Cart.js";
 import Variant from "../../models/Variant.js";
 import { markCouponAsUsed } from "./index.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  MESSAGES,
+} from "../../constants/index.js";
+
 export const verifyAndCompletePayment = async ({
   userId,
   razorpayOrderId,
@@ -17,8 +24,8 @@ export const verifyAndCompletePayment = async ({
   const expectedSignature = hmac.digest("hex");
 
   if (expectedSignature !== razorpaySignature) {
-    const err = new Error("Invalid payment signature. Verification failed.");
-    err.statusCode = 400;
+    const err = new Error(MESSAGES.ORDER.INVALID_PAYMENT_SIGNATURE);
+    err.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw err;
   }
 
@@ -28,12 +35,12 @@ export const verifyAndCompletePayment = async ({
     user: userId,
   });
   if (!order) {
-    const err = new Error("Order not found");
-    err.statusCode = 404;
+    const err = new Error(MESSAGES.ORDER.NOT_FOUND);
+    err.statusCode = HTTP_STATUS.NOT_FOUND;
     throw err;
   }
 
-  if (order.paymentStatus === "Paid" && order.orderStatus === "Confirmed") {
+  if (order.paymentStatus === PAYMENT_STATUS.PAID && order.orderStatus === ORDER_STATUS.CONFIRMED) {
     return order;
   }
 
@@ -45,10 +52,8 @@ export const verifyAndCompletePayment = async ({
       { new: true },
     );
     if (!updated) {
-      const err = new Error(
-        "Stock changed before payment completion. Please contact support.",
-      );
-      err.statusCode = 400;
+      const err = new Error(MESSAGES.ORDER.STOCK_CHANGED_PAYMENT);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
   }
@@ -61,12 +66,12 @@ export const verifyAndCompletePayment = async ({
     });
   }
 
-  order.paymentStatus = "Paid";
-  order.orderStatus = "Confirmed";
+  order.paymentStatus = PAYMENT_STATUS.PAID;
+  order.orderStatus = ORDER_STATUS.CONFIRMED;
   order.razorpayDetails.paymentId = razorpayPaymentId;
   order.razorpayDetails.signature = razorpaySignature;
   order.statusHistory.push({
-    status: "Confirmed",
+    status: ORDER_STATUS.CONFIRMED,
     timestamp: new Date(),
     comment: `Payment verified successfully (ID: ${razorpayPaymentId})`,
     updatedBy: "System",

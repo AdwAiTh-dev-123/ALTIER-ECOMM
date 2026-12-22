@@ -6,18 +6,20 @@ import {
   setAsDefaultAddress,
 } from "../../services/shop/index.js";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const getUserAddresses = async (req, res, next) => {
   try {
     if (req.user?.role === "admin") {
-      return res.status(200).json({
+      return res.status(HTTP_STATUS.OK).json({
         success: true,
         addresses: [],
-        message: "Admin accounts do not have delivery addresses",
+        message: MESSAGES.ADDRESS.ADMIN_NO_ADDRESSES,
       });
     }
 
     const addresses = await getAddressesForUser(req.user._id);
-    return res.status(200).json({ success: true, addresses });
+    return res.status(HTTP_STATUS.OK).json({ success: true, addresses });
   } catch (err) {
     next(err);
   }
@@ -26,9 +28,9 @@ export const getUserAddresses = async (req, res, next) => {
 export const addAddress = async (req, res, next) => {
   try {
     if (req.user?.role === "admin") {
-      return res.status(403).json({
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
         success: false,
-        message: "Admin accounts cannot create delivery addresses",
+        message: MESSAGES.ADDRESS.ADMIN_CANNOT_CREATE,
       });
     }
 
@@ -37,9 +39,9 @@ export const addAddress = async (req, res, next) => {
       addressData: req.body,
     });
 
-    return res.status(201).json({
+    return res.status(HTTP_STATUS.CREATED).json({
       success: true,
-      message: "Address saved successfully",
+      message: MESSAGES.ADDRESS.SAVED,
       address,
     });
   } catch (err) {
@@ -50,9 +52,9 @@ export const addAddress = async (req, res, next) => {
 export const updateAddress = async (req, res, next) => {
   try {
     if (req.user?.role === "admin") {
-      return res.status(403).json({
+      return res.status(HTTP_STATUS.FORBIDDEN).json({
         success: false,
-        message: "Admin accounts cannot manage delivery addresses",
+        message: MESSAGES.ADDRESS.ADMIN_CANNOT_MANAGE,
       });
     }
 
@@ -62,9 +64,9 @@ export const updateAddress = async (req, res, next) => {
       updateData: req.body,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Address updated successfully",
+      message: MESSAGES.ADDRESS.UPDATED,
       address: updated,
     });
   } catch (err) {
@@ -79,9 +81,9 @@ export const deleteAddress = async (req, res, next) => {
       addressId: req.params.id,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Address deleted successfully",
+      message: MESSAGES.ADDRESS.DELETED,
     });
   } catch (err) {
     next(err);
@@ -95,9 +97,9 @@ export const setDefaultAddress = async (req, res, next) => {
       addressId: req.params.id,
     });
 
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
-      message: "Default address updated successfully",
+      message: MESSAGES.ADDRESS.DEFAULT_UPDATED,
       address,
     });
   } catch (err) {

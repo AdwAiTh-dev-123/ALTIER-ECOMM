@@ -5,6 +5,13 @@ import Variant from "../../models/Variant.js";
 import Address from "../../models/Address.js";
 import { validateAndCalculateCoupon } from "./index.js";
 
+import {
+  HTTP_STATUS,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  PAYMENT_METHOD,
+  MESSAGES,
+} from "../../constants/index.js";
 const generateOrderId = () => {
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
@@ -32,13 +39,13 @@ export const initiateRazorpayOrder = async ({
       user: userId,
     });
     if (!existingOrder) {
-      const err = new Error("Original order record not found for retry.");
-      err.statusCode = 404;
+      const err = new Error(MESSAGES.ORDER.RETRY_NOT_FOUND);
+      err.statusCode = HTTP_STATUS.NOT_FOUND;
       throw err;
     }
-    if (existingOrder.paymentStatus === "Paid") {
-      const err = new Error("This order is already paid.");
-      err.statusCode = 400;
+    if (existingOrder.paymentStatus === PAYMENT_STATUS.PAID) {
+      const err = new Error(MESSAGES.ORDER.ALREADY_PAID);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
 
@@ -56,18 +63,16 @@ export const initiateRazorpayOrder = async ({
         !variant.isListed ||
         variant.stock < item.quantity
       ) {
-        const err = new Error(
-          `Cannot retry: "${item.title}" is no longer in stock.`,
-        );
-        err.statusCode = 400;
+        const err = new Error(`Cannot retry: "${item.title}" is no longer in stock.`);
+        err.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw err;
       }
     }
   } else {
     address = await Address.findOne({ _id: addressId, user: userId });
     if (!address) {
-      const err = new Error("Delivery address not found.");
-      err.statusCode = 404;
+      const err = new Error(MESSAGES.ADDRESS.DELIVERY_NOT_FOUND);
+      err.statusCode = HTTP_STATUS.NOT_FOUND;
       throw err;
     }
 
@@ -79,8 +84,8 @@ export const initiateRazorpayOrder = async ({
       .populate("items.variant");
 
     if (!cart || cart.items.length === 0) {
-      const err = new Error("Your shopping bag is empty.");
-      err.statusCode = 400;
+      const err = new Error(MESSAGES.CART.EMPTY);
+      err.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw err;
     }
 
@@ -94,18 +99,14 @@ export const initiateRazorpayOrder = async ({
         product.isDeleted ||
         !product.isListed
       ) {
-        const err = new Error(
-          "One or more items in your cart are no longer available.",
-        );
-        err.statusCode = 400;
+        const err = new Error(MESSAGES.CART.ITEMS_NO_LONGER_AVAILABLE);
+        err.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw err;
       }
 
       if (variant.stock < quantity) {
-        const err = new Error(
-          `Insufficient stock for "${product.name}". Only ${variant.stock} left.`,
-        );
-        err.statusCode = 400;
+        const err = new Error(`Insufficient stock for "${product.name}". Only ${variant.stock} left.`);
+        err.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw err;
       }
 
@@ -146,9 +147,9 @@ export const initiateRazorpayOrder = async ({
   let finalOrder;
   if (existingOrder) {
     existingOrder.razorpayDetails.orderId = rzpOrder.id;
-    existingOrder.paymentStatus = "Pending";
+    existingOrder.paymentStatus = PAYMENT_STATUS.PENDING;
     existingOrder.statusHistory.push({
-      status: "Pending",
+      status: ORDER_STATUS.PENDING,
       timestamp: new Date(),
       comment: `Payment retry initiated (Razorpay Order: ${rzpOrder.id})`,
       updatedBy: "Customer",
@@ -177,13 +178,13 @@ export const initiateRazorpayOrder = async ({
         totalAmount,
       },
       coupon: couponResult.hasCoupon ? couponResult.coupon._id : null,
-      paymentMethod: "RAZORPAY",
-      paymentStatus: "Pending",
-      orderStatus: "Pending",
+      paymentMethod: PAYMENT_METHOD.RAZORPAY,
+      paymentStatus: PAYMENT_STATUS.PENDING,
+      orderStatus: ORDER_STATUS.PENDING,
       razorpayDetails: { orderId: rzpOrder.id },
       statusHistory: [
         {
-          status: "Pending",
+          status: ORDER_STATUS.PENDING,
           timestamp: new Date(),
           comment: "Razorpay payment initiated",
           updatedBy: "Customer",

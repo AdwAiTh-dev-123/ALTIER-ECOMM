@@ -4,10 +4,12 @@ import {
   generatePdfSalesReport,
 } from "../../utils/salesReportGenerators.js";
 
+import { HTTP_STATUS } from "../../constants/index.js";
+
 export const getAdminSalesReport = async (req, res, next) => {
   try {
     const reportData = await fetchSalesReportService(req.query, false);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       ...reportData,
     });

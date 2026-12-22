@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateCreateCoupon = (req, res, next) => {
   const {
     code,
@@ -15,72 +17,72 @@ export const validateCreateCoupon = (req, res, next) => {
   } = req.body;
 
   if (!code || typeof code !== "string" || !code.trim()) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Coupon code is required.",
+      message: MESSAGES.COUPON.CODE_REQUIRED,
     });
   }
 
   const cleanCode = code.trim().toUpperCase();
   if (cleanCode.length < 3 || cleanCode.length > 20) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Coupon code must be between 3 and 20 characters.",
+      message: MESSAGES.COUPON.CODE_LENGTH,
     });
   }
 
   if (!["PERCENTAGE", "FLAT"].includes(discountType)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Discount type must be either 'PERCENTAGE' or 'FLAT'.",
+      message: MESSAGES.COUPON.INVALID_DISCOUNT_TYPE,
     });
   }
 
   const numDiscountValue = Number(discountValue);
   if (isNaN(numDiscountValue) || numDiscountValue <= 0) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Discount value must be a positive number greater than 0.",
+      message: MESSAGES.COUPON.DISCOUNT_POSITIVE,
     });
   }
   if (
     discountType === "PERCENTAGE" &&
     (numDiscountValue < 1 || numDiscountValue > 100)
   ) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Percentage discount must be between 1% and 100%.",
+      message: MESSAGES.COUPON.PERCENTAGE_RANGE,
     });
   }
 
   if (!startDate || isNaN(Date.parse(startDate))) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "A valid start date is required.",
+      message: MESSAGES.COUPON.VALID_START_DATE,
     });
   }
   if (!endDate || isNaN(Date.parse(endDate))) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "A valid end date is required.",
+      message: MESSAGES.COUPON.VALID_END_DATE,
     });
   }
 
   const start = new Date(startDate);
   const end = new Date(endDate);
   if (end <= start) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "End date must be after the start date.",
+      message: MESSAGES.COUPON.END_AFTER_START,
     });
   }
 
   if (minPurchaseAmount !== undefined && minPurchaseAmount !== null) {
     const minVal = Number(minPurchaseAmount);
     if (isNaN(minVal) || minVal < 0) {
-      return res.status(400).json({
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
-        message: "Minimum purchase amount must be 0 or higher.",
+        message: MESSAGES.COUPON.MIN_PURCHASE_NON_NEGATIVE,
       });
     }
     req.body.minPurchaseAmount = minVal;
@@ -93,9 +95,9 @@ export const validateCreateCoupon = (req, res, next) => {
   ) {
     const maxVal = Number(maxDiscountAmount);
     if (isNaN(maxVal) || maxVal < 0) {
-      return res.status(400).json({
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({
         success: false,
-        message: "Max discount amount must be 0 or higher.",
+        message: MESSAGES.COUPON.MAX_DISCOUNT_NON_NEGATIVE,
       });
     }
     req.body.maxDiscountAmount = maxVal;
@@ -104,15 +106,15 @@ export const validateCreateCoupon = (req, res, next) => {
   }
   // 5. Validate Scope & Restrictions (Optional - defaults to ALL if omitted)
   if (!["ALL", "CATEGORY", "PRODUCT"].includes(applicabilityType)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Applicability type must be 'ALL', 'CATEGORY', or 'PRODUCT'.",
+      message: MESSAGES.COUPON.INVALID_APPLICABILITY,
     });
   }
   if (Array.isArray(applicableCategories)) {
     for (const catId of applicableCategories) {
       if (!mongoose.Types.ObjectId.isValid(catId)) {
-        return res.status(400).json({
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
           success: false,
           message: `Invalid category ID: ${catId}`,
         });
@@ -122,7 +124,7 @@ export const validateCreateCoupon = (req, res, next) => {
   if (Array.isArray(applicableProducts)) {
     for (const prodId of applicableProducts) {
       if (!mongoose.Types.ObjectId.isValid(prodId)) {
-        return res.status(400).json({
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
           success: false,
           message: `Invalid product ID: ${prodId}`,
         });
@@ -139,9 +141,9 @@ export const validateCreateCoupon = (req, res, next) => {
 export const validateCouponIdParam = (req, res, next) => {
   const { id } = req.params;
   if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Invalid coupon ID format.",
+      message: MESSAGES.COUPON.INVALID_ID,
     });
   }
   next();

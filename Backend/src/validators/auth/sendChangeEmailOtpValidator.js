@@ -1,10 +1,12 @@
+import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
+
 export const validateSendChangeEmailOtp = (req, res, next) => {
   const { newEmail } = req.body;
 
   if (!newEmail) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "New email address is required",
+      message: MESSAGES.AUTH.NEW_EMAIL_REQUIRED,
     });
   }
 
@@ -12,9 +14,9 @@ export const validateSendChangeEmailOtp = (req, res, next) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(trimmedEmail)) {
-    return res.status(400).json({
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
       success: false,
-      message: "Please provide a valid email address",
+      message: MESSAGES.AUTH.INVALID_EMAIL,
     });
   }
 

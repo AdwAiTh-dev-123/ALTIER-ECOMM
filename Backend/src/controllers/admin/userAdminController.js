@@ -1,9 +1,10 @@
 import { fetchAllUsers, toggleUserBlockStatus } from "../../services/admin/index.js";
 
+import { HTTP_STATUS } from "../../constants/index.js";
 const getAllUsers = async (req, res, next) => {
   try {
     const result = await fetchAllUsers(req.query);
-    return res.status(200).json(result);
+    return res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
   }
@@ -12,7 +13,7 @@ const getAllUsers = async (req, res, next) => {
 const toggleUserBlock = async (req, res, next) => {
   try {
     const user = await toggleUserBlockStatus(req.params.id);
-    return res.status(200).json({
+    return res.status(HTTP_STATUS.OK).json({
       success: true,
       message: `User account has been successfully ${user.isBlocked ? "blocked" : "unblocked"}`,
       data: {
