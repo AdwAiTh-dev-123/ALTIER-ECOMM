@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 export const validateProductWithVariants = (req, res, next) => {
-  const { name, variants } = req.body;
+  const { name, gender, variants } = req.body;
 
   if (!name || name.trim().length === 0) {
     return res.status(400).json({
@@ -18,6 +18,16 @@ export const validateProductWithVariants = (req, res, next) => {
   }
   req.body.categoryId = categoryId;
   req.body.category = categoryId;
+
+  const validGenders = ["Men", "Women", "Kids"];
+  if (!gender || !validGenders.includes(gender)) {
+    return res.status(400).json({
+      success: false,
+      message: `Please select a valid gender. Allowed: ${validGenders.join(", ")}`,
+    });
+  }
+
+  req.body.gender = gender;
 
   if (!Array.isArray(variants) || variants.length === 0) {
     return res.status(400).json({

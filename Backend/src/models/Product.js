@@ -19,6 +19,13 @@ const ProductSchema = mongoose.Schema(
       ref: "Category",
       required: true,
     },
+    gender: {
+      type: String,
+      enum: ["Men", "Women", "Kids"],
+      default: "Men",
+      required: true,
+      index: true,
+    },
     description: {
       type: String,
       trim: true,
