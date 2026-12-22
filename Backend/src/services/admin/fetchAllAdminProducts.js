@@ -33,6 +33,15 @@ export const fetchAllAdminProducts = async (query) => {
     }
   }
 
+  const allowedGenders = ["Men", "Women", "Kids"];
+  if (
+    query.gender &&
+    query.gender !== "all" &&
+    allowedGenders.includes(query.gender)
+  ) {
+    filter.gender = query.gender;
+  }
+
   const sortDirection = query.sortOrder === "asc" ? 1 : -1;
   const sortStage =
     query.sortBy === "name"

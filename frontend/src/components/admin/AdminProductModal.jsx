@@ -9,6 +9,7 @@ import ImageCropperModal from "./ImageCropperModal";
 import axiosClient from "../../api/axiosClient";
 
 const AVAILABLE_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
+const AVAILABLE_GENDERS = ["Men", "Women", "Kids"];
 const AVAILABLE_COLORS = [
   "Black",
   "White",
@@ -25,8 +26,8 @@ const findNextAvailableVariantOption = (existingVariants = []) => {
   const existingCombos = new Set(
     existingVariants.map(
       (v) =>
-        `${(v.color || "").trim().toLowerCase()}_${(v.size || "").trim().toUpperCase()}`
-    )
+        `${(v.color || "").trim().toLowerCase()}_${(v.size || "").trim().toUpperCase()}`,
+    ),
   );
 
   for (const color of AVAILABLE_COLORS) {
@@ -68,7 +69,9 @@ const AddProductModal = ({
   const [currentCropIndex, setCurrentCropIndex] = useState(0);
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
   const [uploadingVariants, setUploadingVariants] = useState({}); // { [variantId]: count }
-  const isAnyUploading = Object.values(uploadingVariants).some((count) => count > 0);
+  const isAnyUploading = Object.values(uploadingVariants).some(
+    (count) => count > 0,
+  );
 
   // In-DOM Category Dropdown State
   const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
@@ -78,6 +81,7 @@ const AddProductModal = ({
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
+  const [gender, setGender] = useState("Men");
 
   // Variants State
   const [variants, setVariants] = useState([createEmptyVariant()]);
@@ -123,6 +127,7 @@ const AddProductModal = ({
       loadCategories();
       if (productToEdit) {
         setName(productToEdit.name || "");
+        setGender(productToEdit.gender || "Men");
         setCategoryId(
           productToEdit.category?._id || productToEdit.category || "",
         );
@@ -158,7 +163,7 @@ const AddProductModal = ({
       const key = `${(v.color || "").trim().toLowerCase()}_${(v.size || "").trim().toUpperCase()}`;
       if (seen.has(key)) {
         setError(
-          "Please resolve existing duplicate variants before adding a new one."
+          "Please resolve existing duplicate variants before adding a new one.",
         );
         return;
       }
@@ -168,7 +173,7 @@ const AddProductModal = ({
     const nextCombo = findNextAvailableVariantOption(variants);
     if (!nextCombo) {
       setError(
-        "All available color and size combinations have already been added."
+        "All available color and size combinations have already been added.",
       );
       return;
     }
@@ -306,6 +311,7 @@ const AddProductModal = ({
     setError("");
     setFieldErrors({});
     setVariants([createEmptyVariant()]);
+    setGender("Men");
   };
 
   const validate = () => {
@@ -316,23 +322,30 @@ const AddProductModal = ({
     if (!categoryId) {
       errs.categoryId = "Please select a valid category.";
     }
+    if (!gender) {
+      errs.gender = "Please select a gender.";
+    }
 
     const comboMap = new Map();
 
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i];
       if (v.price === "" || isNaN(v.price) || Number(v.price) <= 0) {
-        errs[`price_${v.id}`] = `Variant #${i + 1} requires a valid positive price.`;
+        errs[`price_${v.id}`] =
+          `Variant #${i + 1} requires a valid positive price.`;
       }
       if (v.stock === "" || isNaN(v.stock) || Number(v.stock) < 0) {
-        errs[`stock_${v.id}`] = `Variant #${i + 1} requires a valid stock count.`;
+        errs[`stock_${v.id}`] =
+          `Variant #${i + 1} requires a valid stock count.`;
       }
 
       const comboKey = `${(v.color || "").trim().toLowerCase()}_${(v.size || "").trim().toUpperCase()}`;
       if (comboMap.has(comboKey)) {
         const firstIndex = comboMap.get(comboKey);
-        errs[`combo_${v.id}`] = `Duplicate variant: ${v.color} / ${v.size} is already used in Variant #${firstIndex + 1}.`;
-        errs.duplicateVariants = "Duplicate variants detected. Each variant must have a unique Colour and Size.";
+        errs[`combo_${v.id}`] =
+          `Duplicate variant: ${v.color} / ${v.size} is already used in Variant #${firstIndex + 1}.`;
+        errs.duplicateVariants =
+          "Duplicate variants detected. Each variant must have a unique Colour and Size.";
       } else {
         comboMap.set(comboKey, i);
       }
@@ -362,6 +375,7 @@ const AddProductModal = ({
           categoryId,
           description,
           variants,
+          gender,
         });
       } else {
         await createAdminProduct({
@@ -369,6 +383,7 @@ const AddProductModal = ({
           categoryId,
           description,
           variants,
+          gender,
         });
       }
       resetForm();
@@ -432,7 +447,8 @@ const AddProductModal = ({
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
-                    if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: "" }));
+                    if (fieldErrors.name)
+                      setFieldErrors((prev) => ({ ...prev, name: "" }));
                   }}
                   placeholder="e.g. Heavyweight Organic Tee"
                   className={`admin-search-input ${fieldErrors.name ? "input-error" : ""}`}
@@ -486,7 +502,10 @@ const AddProductModal = ({
                                 setCategoryId(cat._id);
                                 setIsCategoryDropdownOpen(false);
                                 if (fieldErrors.categoryId) {
-                                  setFieldErrors((prev) => ({ ...prev, categoryId: "" }));
+                                  setFieldErrors((prev) => ({
+                                    ...prev,
+                                    categoryId: "",
+                                  }));
                                 }
                               }}
                             >
@@ -502,7 +521,32 @@ const AddProductModal = ({
                   )}
                 </div>
                 {fieldErrors.categoryId && (
-                  <span className="error-message">{fieldErrors.categoryId}</span>
+                  <span className="error-message">
+                    {fieldErrors.categoryId}
+                  </span>
+                )}
+              </div>
+
+              <div className="admin-form-group admin-col-span-2">
+                <label className="admin-form-label">Gender *</label>
+                <select
+                  value={gender}
+                  onChange={(e) => {
+                    setGender(e.target.value);
+                    if (fieldErrors.gender) {
+                      setFieldErrors((prev) => ({ ...prev, gender: "" }));
+                    }
+                  }}
+                  className={`admin-select ${fieldErrors.gender ? "input-error" : ""}`}
+                >
+                  {AVAILABLE_GENDERS.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.gender && (
+                  <span className="error-message">{fieldErrors.gender}</span>
                 )}
               </div>
 
@@ -617,7 +661,9 @@ const AddProductModal = ({
                           className={`admin-search-input ${fieldErrors[`price_${v.id}`] ? "input-error" : ""}`}
                         />
                         {fieldErrors[`price_${v.id}`] && (
-                          <span className="error-message">{fieldErrors[`price_${v.id}`]}</span>
+                          <span className="error-message">
+                            {fieldErrors[`price_${v.id}`]}
+                          </span>
                         )}
                       </div>
 
@@ -639,7 +685,9 @@ const AddProductModal = ({
                           className={`admin-search-input ${fieldErrors[`stock_${v.id}`] ? "input-error" : ""}`}
                         />
                         {fieldErrors[`stock_${v.id}`] && (
-                          <span className="error-message">{fieldErrors[`stock_${v.id}`]}</span>
+                          <span className="error-message">
+                            {fieldErrors[`stock_${v.id}`]}
+                          </span>
                         )}
                       </div>
                     </div>

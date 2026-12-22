@@ -21,6 +21,7 @@ export const fetchStorefrontProductsCatalog = async (query = {}) => {
     search = "",
     category = "all",
     sortBy = "newest",
+    gender = "all",
     minPrice,
     maxPrice,
   } = query;
@@ -48,6 +49,12 @@ export const fetchStorefrontProductsCatalog = async (query = {}) => {
     }
   } else {
     productMatch.category = { $in: activeCategoryIds };
+  }
+
+  const allowedGenders = ["Men", "Women", "Kids"];
+
+  if (gender !== "all" && allowedGenders.includes(gender)) {
+    productMatch.gender = gender;
   }
 
   if (search.trim()) {

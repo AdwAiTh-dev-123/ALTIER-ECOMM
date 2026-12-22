@@ -3,13 +3,17 @@ import Variant from "../../models/Variant.js";
 import { uploadToCloudinary } from "../../config/cloudinary.js";
 
 const generateSlug = (text) =>
-  text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "");
 
 export const createProductWithVariantsService = async ({
   name,
   categoryId,
   description,
   variants,
+  gender,
 }) => {
   const trimmedName = name.trim();
   const slug = `${generateSlug(trimmedName)}-${Date.now().toString().slice(-4)}`;
@@ -18,6 +22,7 @@ export const createProductWithVariantsService = async ({
     name: trimmedName,
     slug,
     category: categoryId,
+    gender,
     description: description?.trim() || "",
     isListed: true,
   });
@@ -26,8 +31,10 @@ export const createProductWithVariantsService = async ({
     variants.map(async (v) => {
       const uploadedImages = await Promise.all(
         (v.images || []).map((img) =>
-          img.startsWith("http") ? img : uploadToCloudinary(img, "altier/products")
-        )
+          img.startsWith("http")
+            ? img
+            : uploadToCloudinary(img, "altier/products"),
+        ),
       );
 
       return Variant.create({
@@ -40,7 +47,7 @@ export const createProductWithVariantsService = async ({
         sku: `${generateSlug(trimmedName).toUpperCase().slice(0, 4)}-${(v.color || "STD").slice(0, 3).toUpperCase()}-${v.size}-${Date.now().toString().slice(-4)}`,
         isListed: true,
       });
-    })
+    }),
   );
 
   return { product: newProduct, variants: processedVariants };

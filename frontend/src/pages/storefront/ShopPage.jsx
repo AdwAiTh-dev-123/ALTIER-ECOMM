@@ -7,6 +7,8 @@ import {
 import { ProductCard } from "../../components/product/ProductCard";
 import "../../styles/storefront/ShopPage.css";
 
+const GENDER_OPTIONS = ["Men", "Women", "Kids"];
+
 export const ShopPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -21,6 +23,9 @@ export const ShopPage = () => {
   // Filter & Query States
   const [selectedCategory, setSelectedCategory] = useState(
     searchParams.get("category") || "all",
+  );
+  const [selectedGender, setSelectedGender] = useState(
+    searchParams.get("gender") || "all",
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -41,6 +46,7 @@ export const ShopPage = () => {
   // Sync state if URL searchParams change
   useEffect(() => {
     const catFromUrl = searchParams.get("category") || "all";
+    setSelectedGender(searchParams.get("gender") || "all");
     setSelectedCategory(catFromUrl);
   }, [searchParams]);
 
@@ -97,6 +103,7 @@ export const ShopPage = () => {
         if (selectedCategory !== "all") params.category = selectedCategory;
         if (debouncedMinPrice !== "") params.minPrice = debouncedMinPrice;
         if (debouncedMaxPrice !== "") params.maxPrice = debouncedMaxPrice;
+        if (selectedGender !== "all") params.gender = selectedGender;
 
         const res = await getStorefrontProducts(params);
         const newItems = res.data.data || [];
@@ -124,6 +131,7 @@ export const ShopPage = () => {
       selectedCategory,
       debouncedMinPrice,
       debouncedMaxPrice,
+      selectedGender,
     ],
   );
 
@@ -178,6 +186,19 @@ export const ShopPage = () => {
     setSearchParams(nextParams);
   };
 
+  const handleGenderSelect = (genderValue) => {
+    setCurrentPage(1);
+    setSelectedGender(genderValue);
+
+    const nextParams = new URLSearchParams(searchParams);
+    if (genderValue === "all") {
+      nextParams.delete("gender");
+    } else {
+      nextParams.set("gender", genderValue);
+    }
+    setSearchParams(nextParams);
+  };
+
   // Reset all filters
   const handleClearFilters = () => {
     setSearchQuery("");
@@ -189,9 +210,11 @@ export const ShopPage = () => {
     setSortBy("newest");
     setCurrentPage(1);
     setSelectedCategory("all");
+    setSelectedGender("all");
 
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete("category");
+    nextParams.delete("gender");
     setSearchParams(nextParams);
   };
 
@@ -223,6 +246,7 @@ export const ShopPage = () => {
               ⚙️ {showMobileFilters ? "Hide Filters" : "Filters & Sort"}
             </span>
             {(selectedCategory !== "all" ||
+              selectedGender !== "all" ||
               minPrice ||
               maxPrice ||
               searchQuery) && (
@@ -274,6 +298,26 @@ export const ShopPage = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+          </div>
+
+          {/* Gender Filter */}
+          <div className="filter-group">
+            <label className="filter-label" htmlFor="gender-select">
+              Gender
+            </label>
+            <select
+              id="gender-select"
+              className="select-field"
+              value={selectedGender}
+              onChange={(e) => handleGenderSelect(e.target.value)}
+            >
+              <option value="all">All Genders</option>
+              {GENDER_OPTIONS.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Categories Filter */}

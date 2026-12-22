@@ -17,12 +17,13 @@ const getAllProducts = async (req, res, next) => {
 
 const createProductWithVariants = async (req, res, next) => {
   try {
-    const { name, categoryId, description, variants } = req.body;
+    const { name, categoryId, description, variants, gender } = req.body;
     const result = await createProductWithVariantsService({
       name,
       categoryId,
       description,
       variants,
+      gender,
     });
 
     return res.status(201).json({
@@ -38,13 +39,14 @@ const createProductWithVariants = async (req, res, next) => {
 const updateProductWithVariants = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, categoryId, description, variants } = req.body;
+    const { name, categoryId, description, variants, gender } = req.body;
     const result = await updateProductWithVariantsService({
       id,
       name,
       description,
       categoryId,
       variants,
+      gender,
     });
 
     return res.status(200).json({

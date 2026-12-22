@@ -1,15 +1,22 @@
 import Product from "../../models/Product.js";
 import Variant from "../../models/Variant.js";
-import { uploadToCloudinary, deleteFromCloudinary } from "../../config/cloudinary.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../../config/cloudinary.js";
 
 const generateSlug = (text) =>
-  text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "");
 
 export const updateProductWithVariantsService = async ({
   id,
   name,
   description,
   categoryId,
+  gender,
   variants,
 }) => {
   const product = await Product.findOne({ _id: id, isDeleted: { $ne: true } });
@@ -26,6 +33,7 @@ export const updateProductWithVariantsService = async ({
   }
 
   product.category = categoryId;
+  product.gender = gender;
   product.description = description ? description.trim() : "";
   await product.save();
 
@@ -34,8 +42,10 @@ export const updateProductWithVariantsService = async ({
     variants.map(async (v) => {
       const uploadedImages = await Promise.all(
         (v.images || []).map((img) =>
-          img.startsWith("http") ? img : uploadToCloudinary(img, "altier/products")
-        )
+          img.startsWith("http")
+            ? img
+            : uploadToCloudinary(img, "altier/products"),
+        ),
       );
 
       const isExisting = v._id && v._id.toString().match(/^[0-9a-fA-F]{24}$/);
@@ -50,7 +60,7 @@ export const updateProductWithVariantsService = async ({
             images: uploadedImages,
             isListed: true,
           },
-          { new: true }
+          { new: true },
         );
         keptVariantIds.push(v._id.toString());
         return updated;
@@ -68,7 +78,7 @@ export const updateProductWithVariantsService = async ({
         keptVariantIds.push(created._id.toString());
         return created;
       }
-    })
+    }),
   );
 
   // Soft-delete removed variants
