@@ -1,59 +1,66 @@
 /* Global CSS & Variables - Modern Minimalist E-Commerce Boutique Palette */
 :root {
   /* Warm Neutral Boutique Canvas */
-  --bg-main: #FBFBFA;
-  --bg-card: #FFFFFF;
-  --bg-muted: #F5F4F0;
-  --bg-warm: #EFECE6;
-  
+  --bg-main: #faf9f6;
+  --bg-card: #ffffff;
+  --bg-muted: #f3f0ea;
+  --bg-warm: #efece6;
+
   /* Refined Typography Tones */
-  --text-primary: #1C1917;
-  --text-secondary: #44403C;
-  --text-muted: #78716C;
-  
+  --text-primary: #1a1816;
+  --text-secondary: #4a4540;
+  --text-muted: #7b746c;
+
   /* Subtle Warm Outlines */
-  --border-subtle: #E7E5E4;
-  --border-strong: #D6D3D1;
-  
+  --border-subtle: #e7e2da;
+  --border-strong: #cfc9be;
+
   /* Primary Actions */
-  --primary: #1C1917;
+  --primary: #1c1917;
   --primary-hover: #292524;
-  --primary-text: #FFFFFF;
-  
+  --primary-text: #ffffff;
+
   /* E-Commerce Accent Colors */
-  --accent-terracotta: #C2410C;
-  --accent-terracotta-bg: #FFF7ED;
-  --accent-cognac: #9A3412;
-  --accent-amber: #B45309;
-  --accent-amber-bg: #FEF3C7;
-  --accent-olive: #4D7C0F;
-  --accent-olive-bg: #F7FEE7;
-  
+  --accent-terracotta: #b84214;
+  --accent-terracotta-bg: #fff5ee;
+  --accent-cognac: #9a3412;
+  --accent-amber: #b45309;
+  --accent-amber-bg: #fef3c7;
+  --accent-olive: #4d7c0f;
+  --accent-olive-bg: #f7fee7;
+
   /* Feedback States */
-  --danger: #DC2626;
-  --danger-bg: #FEF2F2;
-  --danger-border: #FCA5A5;
-  --success: #15803D;
-  --success-bg: #F0FDF4;
-  --success-border: #86EFAC;
-  --warning: #B45309;
-  --warning-bg: #FFFBEB;
-  
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-border: #fca5a5;
+  --success: #15803d;
+  --success-bg: #f0fdf4;
+  --success-border: #86efac;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
+
   /* Typography & Geometry */
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
-  
+
   /* Soft Shadows */
   --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-  --shadow-hover: 0 12px 28px -4px rgba(0, 0, 0, 0.08), 0 6px 12px -4px rgba(0, 0, 0, 0.03);
+  --shadow-card:
+    0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-hover:
+    0 12px 28px -4px rgba(0, 0, 0, 0.08), 0 6px 12px -4px rgba(0, 0, 0, 0.03);
   --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -66,6 +73,7 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 /* Guideline #7: cursor: pointer on ALL clickable elements */
