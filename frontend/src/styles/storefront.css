@@ -49,17 +49,18 @@
 .banner-slider-root {
   position: relative;
   width: 100%;
-  border-radius: var(--radius-md);
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: var(--shadow-card);
-  background-color: #1c1917;
-  aspect-ratio: 21 / 9;
-  min-height: 380px;
+  box-shadow: 0 14px 40px -16px rgba(26, 24, 22, 0.16);
+  background-color: #e9e3d9;
+  aspect-ratio: 16 / 8;
+  min-height: 440px;
 }
 
 @media (max-width: 768px) {
   .banner-slider-root {
-    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    aspect-ratio: 4 / 3;
     min-height: 320px;
   }
 }
@@ -128,13 +129,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  transform: scale(1.02);
+  object-position: right 22%;
+  transform: scale(1.01);
   transition: transform 6s ease-out;
 }
 
 .banner-slider-root:hover .banner-slide-image {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .banner-slide-overlay {
@@ -142,9 +143,10 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(28, 25, 23, 0.88) 0%,
-    rgba(28, 25, 23, 0.65) 45%,
-    rgba(28, 25, 23, 0.2) 100%
+    rgba(244, 239, 231, 0.88) 0%,
+    rgba(244, 239, 231, 0.62) 38%,
+    rgba(244, 239, 231, 0.08) 65%,
+    transparent 100%
   );
   z-index: 1;
 }
@@ -152,8 +154,8 @@
 .banner-slide-content {
   position: relative;
   z-index: 2;
-  padding: 48px 56px;
-  max-width: 640px;
+  padding: 56px 64px;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -161,7 +163,8 @@
 
 @media (max-width: 768px) {
   .banner-slide-content {
-    padding: 32px 24px;
+    padding: 28px 22px;
+    max-width: 75%;
   }
 }
 
@@ -169,15 +172,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(8px);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 4px 12px;
+  color: var(--text-primary);
+  border: 1px solid rgba(26, 24, 22, 0.12);
+  padding: 5px 13px;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   width: fit-content;
   text-transform: uppercase;
 }
@@ -190,38 +193,43 @@
 }
 
 .banner-slide-title {
-  font-size: 34px;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(32px, 3.8vw, 52px);
+  font-weight: 600;
+  color: #1a1816;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
 }
 
 @media (max-width: 768px) {
   .banner-slide-title {
-    font-size: 24px;
+    font-size: 26px;
   }
 }
 
 .banner-slide-subtitle {
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.5;
+  color: #4a4540;
+  line-height: 1.55;
+  max-width: 440px;
 }
 
 .banner-cta-btn {
   width: fit-content;
   margin-top: 8px;
-  background-color: #ffffff !important;
-  color: #1c1917 !important;
+  background-color: #1a1816 !important;
+  color: #ffffff !important;
   font-weight: 600;
-  padding: 10px 22px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  box-shadow: 0 8px 20px rgba(26, 24, 22, 0.18);
 }
 
 .banner-cta-btn:hover {
-  background-color: #f5f5f4 !important;
-  transform: translateY(-1px);
+  background-color: var(--accent-terracotta) !important;
+  transform: translateY(-2px);
 }
 
 /* Slider Controls: Arrows & Dots */
@@ -230,13 +238,13 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 10;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(8px);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #1a1816;
+  border: 1px solid rgba(26, 24, 22, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,8 +266,8 @@
 }
 
 .slider-nav-arrow:hover {
-  background-color: rgba(255, 255, 255, 0.85);
-  color: #1c1917;
+  background-color: #1a1816;
+  color: #ffffff;
 }
 
 .slider-dots-container {
@@ -271,25 +279,25 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: rgba(255, 255, 255, 0.68);
   backdrop-filter: blur(8px);
   padding: 6px 12px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(26, 24, 22, 0.12);
 }
 
 .slider-dot-btn {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.4);
+  background-color: rgba(26, 24, 22, 0.25);
   transition: var(--transition);
 }
 
 .slider-dot-btn.active {
-  width: 22px;
+  width: 24px;
   border-radius: 9999px;
-  background-color: #ffffff;
+  background-color: #1a1816;
 }
 
 .shop-title {

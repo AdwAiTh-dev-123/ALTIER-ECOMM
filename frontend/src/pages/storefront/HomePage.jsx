@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  getStorefrontCategories,
-  getStorefrontProducts,
-} from "../../api/shopApi";
+import { getStorefrontProducts } from "../../api/shopApi";
 import { ProductCard } from "../../components/product/ProductCard";
 import { BannerSlider } from "../../components/common/BannerSlider";
 import "../../styles/storefront/HomePage.css";
 
 export const HomePage = () => {
   const [newArrivals, setNewArrivals] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -18,11 +14,10 @@ export const HomePage = () => {
     async function loadHomeData() {
       setLoading(true);
       try {
-        const [categoriesRes, productsRes] = await Promise.all([
-          getStorefrontCategories(),
-          getStorefrontProducts({ limit: 8, sortBy: "newest" }), // Fetch only 8 newest pieces
-        ]);
-        setCategories(categoriesRes.data?.data || []);
+        const productsRes = await getStorefrontProducts({
+          limit: 8,
+          sortBy: "newest",
+        }); // Fetch only 8 newest pieces
         setNewArrivals(productsRes.data?.data || []);
       } catch (err) {
         console.error("Failed to load home page data:", err);
@@ -48,7 +43,44 @@ export const HomePage = () => {
         <BannerSlider onSelectCategory={handleBannerCategorySelect} />
       </section>
 
-      {/* 2. Brand Value Proposition Ribbon */}
+      {/* 2. Circular Gender Pills (Right below the hero) */}
+      <section
+        className="circle-cats-section"
+        id="collections"
+        aria-label="Shop by gender"
+      >
+        <div className="circle-cats-inner">
+          <div className="circle-cats-header">
+            <span className="circle-cats-kicker">Shop by Gender</span>
+            <Link to="/collections" className="view-all-btn">
+              View All
+            </Link>
+          </div>
+
+          <div className="circle-cats-track">
+            {[
+              { label: "Mens", gender: "Men", image: "/images/men.png" },
+              { label: "Womens", gender: "Women", image: "/images/women.png" },
+              { label: "Kids", gender: "Kids", image: "/images/kids.png" },
+            ].map((item) => (
+              <Link
+                key={item.gender}
+                to={`/collections?gender=${encodeURIComponent(item.gender)}`}
+                className="circle-cat-btn"
+              >
+                <div className="circle-ring">
+                  <div className="circle-img-wrap">
+                    <img src={item.image} alt={item.label} loading="lazy" />
+                  </div>
+                </div>
+                <span className="circle-cat-label">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Brand Value Proposition Ribbon */}
       <section className="home-values-strip">
         <div className="value-pill">
           <span className="value-icon">✦</span>
@@ -72,38 +104,6 @@ export const HomePage = () => {
           </div>
         </div>
       </section>
-
-      {/* 3. Sleek Scrollable Categories Explorer */}
-      {categories.length > 0 && (
-        <section className="home-section home-categories-section">
-          <div className="section-header-compact">
-            <div>
-              <span className="section-eyebrow">CURATED SILHOUETTES</span>
-              <h2 className="section-title">Explore by Category</h2>
-            </div>
-            <Link to="/collections" className="section-link-action">
-              View All ({categories.length}) &rarr;
-            </Link>
-          </div>
-
-          <div className="home-categories-scroll-track">
-            {categories.map((cat) => (
-              <Link
-                key={cat._id}
-                to={`/collections?category=${cat._id}`}
-                className="home-category-card"
-              >
-                <div className="category-card-badge">Collection</div>
-                <h3 className="category-card-name">{cat.name}</h3>
-                <p className="category-card-desc">
-                  {cat.description || "Minimalist everyday essentials"}
-                </p>
-                <span className="category-card-arrow">Explore &rarr;</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* 4. New Arrivals (Small curated count: 8 items) */}
       <section className="home-section home-new-arrivals-section">

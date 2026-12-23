@@ -18,16 +18,16 @@ export const Footer = () => {
         <div className="footer-links-group">
           <div className="footer-col">
             <h4 className="footer-col-title">Shop</h4>
-            <Link to="/" className="footer-link">
+            <Link to="/collections" className="footer-link">
               All Products
             </Link>
-            <Link to="/?category=cat-1" className="footer-link">
+            <Link to="/collections" className="footer-link">
               T-Shirts
             </Link>
-            <Link to="/?category=cat-2" className="footer-link">
+            <Link to="/collections" className="footer-link">
               Linen Shirts
             </Link>
-            <Link to="/?category=cat-3" className="footer-link">
+            <Link to="/collections" className="footer-link">
               Trousers
             </Link>
           </div>
