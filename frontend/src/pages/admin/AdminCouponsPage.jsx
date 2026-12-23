@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import ConfirmModal from "../../components/common/ConfirmModal";
+import AlertBanner from "../../components/common/AlertBanner";
 import {
   getAdminCoupons,
   createAdminCoupon,
@@ -37,7 +39,6 @@ const DAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const AdminCouponsPage = () => {
   const [coupons, setCoupons] = useState([]);
   const [stats, setStats] = useState({ total: 0, active: 0, expired: 0 });
-  const [loading, setLoading] = useState(true);
   const [tableLoading, setTableLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -201,7 +202,6 @@ const AdminCouponsPage = () => {
       );
     } finally {
       setTableLoading(false);
-      setLoading(false);
     }
   }, [debouncedSearch, statusFilter, currentPage]);
 
@@ -468,7 +468,6 @@ const AdminCouponsPage = () => {
     });
   };
 
-
   const resetForm = () => {
     setFormData({
       code: "",
@@ -690,19 +689,16 @@ const AdminCouponsPage = () => {
   return (
     <div className="admin-page-container">
       {/* Toast Alert */}
-      {toastMessage.text && (
-        <div
-          className={`admin-alert-banner ${toastMessage.type === "error" ? "admin-alert-danger" : "admin-alert-success"}`}
-          style={{
-            position: "fixed",
-            top: "1.5rem",
-            right: "2rem",
-            zIndex: 9999,
-          }}
-        >
-          {toastMessage.text}
-        </div>
-      )}
+      <AlertBanner
+        message={toastMessage.text}
+        type={toastMessage.type === "error" ? "error" : "success"}
+        style={{
+          position: "fixed",
+          top: "1.5rem",
+          right: "2rem",
+          zIndex: 9999,
+        }}
+      />
 
       {/* Page Header */}
       <div className="admin-page-header">
@@ -730,11 +726,15 @@ const AdminCouponsPage = () => {
         </div>
         <div className="admin-stat-card">
           <span className="admin-stat-label">Currently Active</span>
-          <div className="admin-stat-value admin-stat-active">{stats.active}</div>
+          <div className="admin-stat-value admin-stat-active">
+            {stats.active}
+          </div>
         </div>
         <div className="admin-stat-card">
           <span className="admin-stat-label">Expired</span>
-          <div className="admin-stat-value admin-stat-expired">{stats.expired}</div>
+          <div className="admin-stat-value admin-stat-expired">
+            {stats.expired}
+          </div>
         </div>
       </div>
 
@@ -1119,9 +1119,7 @@ const AdminCouponsPage = () => {
                       name="discountValue"
                       min="1"
                       max={
-                        formData.discountType === "PERCENTAGE"
-                          ? 100
-                          : undefined
+                        formData.discountType === "PERCENTAGE" ? 100 : undefined
                       }
                       placeholder={
                         formData.discountType === "PERCENTAGE"
@@ -1133,7 +1131,9 @@ const AdminCouponsPage = () => {
                       className={`admin-form-input ${fieldErrors.discountValue ? "input-error" : ""}`}
                     />
                     {fieldErrors.discountValue && (
-                      <span className="error-message">{fieldErrors.discountValue}</span>
+                      <span className="error-message">
+                        {fieldErrors.discountValue}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -1392,10 +1392,7 @@ const AdminCouponsPage = () => {
                       </span>
                       <div className="admin-category-checkbox-grid">
                         {availableCategories.map((cat) => (
-                          <label
-                            key={cat._id}
-                            className="admin-checkbox-label"
-                          >
+                          <label key={cat._id} className="admin-checkbox-label">
                             <input
                               type="checkbox"
                               checked={formData.applicableCategories.includes(
@@ -1483,110 +1480,58 @@ const AdminCouponsPage = () => {
       )}
 
       {/* DELETE CONFIRMATION MODAL */}
-      {deleteConfirmModal.isOpen && (
-        <div
-          className="admin-modal-backdrop"
-          onClick={() => setDeleteConfirmModal({ isOpen: false, coupon: null })}
-        >
-          <div
-            className="admin-confirm-modal-box"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="admin-modal-title">Delete Coupon</h2>
-            <p className="admin-confirm-modal-msg">
-              Are you sure you want to delete coupon{" "}
-              <strong>"{deleteConfirmModal.coupon?.code}"</strong>? Customers
-              will no longer be able to redeem this code.
-            </p>
-            <div className="admin-confirm-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() =>
-                  setDeleteConfirmModal({ isOpen: false, coupon: null })
-                }
-                disabled={actionLoadingId !== null}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="admin-btn-danger"
-                onClick={handleDeleteCoupon}
-                disabled={actionLoadingId !== null}
-              >
-                {actionLoadingId ? "Deleting..." : "Confirm Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={deleteConfirmModal.isOpen}
+        title="Delete Coupon"
+        warning="Customers will no longer be able to redeem this code."
+        variant="danger"
+        confirmText="Confirm Delete"
+        loading={actionLoadingId !== null}
+        onCancel={() => setDeleteConfirmModal({ isOpen: false, coupon: null })}
+        onConfirm={handleDeleteCoupon}
+      >
+        Are you sure you want to delete coupon{" "}
+        <strong>"{deleteConfirmModal.coupon?.code}"</strong>?
+      </ConfirmModal>
 
       {/* STATUS CONFIRMATION MODAL */}
-      {statusConfirmModal.isOpen && (
-        <div
-          className="admin-modal-backdrop"
-          onClick={() => setStatusConfirmModal({ isOpen: false, coupon: null })}
-        >
-          <div
-            className="admin-confirm-modal-box"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="admin-modal-title">
-              {statusConfirmModal.coupon?.isActive
-                ? "Deactivate Coupon"
-                : "Activate Coupon"}
-            </h2>
-            <p className="admin-confirm-modal-msg">
-              {statusConfirmModal.coupon?.isActive ? (
-                <>
-                  Are you sure you want to deactivate coupon{" "}
-                  <strong>"{statusConfirmModal.coupon?.code}"</strong>? Customers
-                  will no longer be able to redeem this code until reactivated.
-                </>
-              ) : (
-                <>
-                  Are you sure you want to activate coupon{" "}
-                  <strong>"{statusConfirmModal.coupon?.code}"</strong>? Customers
-                  will immediately be able to redeem this code.
-                </>
-              )}
-            </p>
-            <div className="admin-confirm-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() =>
-                  setStatusConfirmModal({ isOpen: false, coupon: null })
-                }
-                disabled={actionLoadingId !== null}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={
-                  statusConfirmModal.coupon?.isActive
-                    ? "admin-btn-danger"
-                    : "admin-btn-primary"
-                }
-                onClick={async () => {
-                  const targetCoupon = statusConfirmModal.coupon;
-                  setStatusConfirmModal({ isOpen: false, coupon: null });
-                  if (targetCoupon) {
-                    await handleToggleStatus(targetCoupon);
-                  }
-                }}
-                disabled={actionLoadingId !== null}
-              >
-                {statusConfirmModal.coupon?.isActive
-                  ? "Confirm Deactivate"
-                  : "Confirm Activate"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={statusConfirmModal.isOpen}
+        title={
+          statusConfirmModal.coupon?.isActive
+            ? "Deactivate Coupon"
+            : "Activate Coupon"
+        }
+        variant={statusConfirmModal.coupon?.isActive ? "danger" : "success"}
+        confirmText={
+          statusConfirmModal.coupon?.isActive
+            ? "Confirm Deactivate"
+            : "Confirm Activate"
+        }
+        loading={actionLoadingId !== null}
+        onCancel={() => setStatusConfirmModal({ isOpen: false, coupon: null })}
+        onConfirm={async () => {
+          const targetCoupon = statusConfirmModal.coupon;
+          setStatusConfirmModal({ isOpen: false, coupon: null });
+          if (targetCoupon) {
+            await handleToggleStatus(targetCoupon);
+          }
+        }}
+      >
+        {statusConfirmModal.coupon?.isActive ? (
+          <>
+            Are you sure you want to deactivate coupon{" "}
+            <strong>"{statusConfirmModal.coupon?.code}"</strong>? Customers will
+            no longer be able to redeem this code until reactivated.
+          </>
+        ) : (
+          <>
+            Are you sure you want to activate coupon{" "}
+            <strong>"{statusConfirmModal.coupon?.code}"</strong>? Customers will
+            immediately be able to redeem this code.
+          </>
+        )}
+      </ConfirmModal>
     </div>
   );
 };

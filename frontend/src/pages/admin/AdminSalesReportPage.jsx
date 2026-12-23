@@ -4,6 +4,7 @@ import {
   downloadAdminSalesReport,
 } from "../../api/adminApi";
 import Pagination from "../../components/common/Pagination";
+import AlertBanner from "../../components/common/AlertBanner";
 import "../../styles/admins/AdminSalesReportPage.css";
 
 const PRESET_RANGES = [
@@ -278,9 +279,10 @@ const AdminSalesReportPage = () => {
         </div>
       </div>
 
-      {errorMessage && (
-        <div className="admin-alert-banner alert-danger">⚠️ {errorMessage}</div>
-      )}
+      <AlertBanner
+        message={errorMessage ? `⚠️ ${errorMessage}` : ""}
+        type="error"
+      />
 
       {/* Metric Summary Cards */}
       <div className="admin-stats-grid">

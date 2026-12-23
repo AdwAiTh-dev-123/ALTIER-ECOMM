@@ -44,7 +44,7 @@ export const OrderFailurePage = () => {
         if (res.data.success) {
           setOrder(res.data.order);
         }
-      } catch (err) {
+      } catch {
         setErrorMessage("Unable to fetch order information.");
       } finally {
         setIsLoading(false);

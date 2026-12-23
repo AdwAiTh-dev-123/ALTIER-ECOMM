@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import ConfirmModal from "../../components/common/ConfirmModal";
+import AlertBanner from "../../components/common/AlertBanner";
 import {
   getAdminOffers,
   createAdminOffer,
@@ -664,11 +666,11 @@ const AdminOffersPage = () => {
   return (
     <div className="admin-page-container">
       {/* Toast Notification */}
-      {toastMessage.text && (
-        <div className={`admin-toast ${toastMessage.type}`}>
-          {toastMessage.text}
-        </div>
-      )}
+      <AlertBanner
+        message={toastMessage.text}
+        type={toastMessage.type === "error" ? "error" : "success"}
+        className={`admin-toast ${toastMessage.type}`}
+      />
 
       {/* Header */}
       <div className="admin-page-header">
@@ -1319,7 +1321,9 @@ const AdminOffersPage = () => {
                     className={`admin-form-input ${fieldErrors.discountPercentage ? "input-error" : ""}`}
                   />
                   {fieldErrors.discountPercentage && (
-                    <span className="error-message">{fieldErrors.discountPercentage}</span>
+                    <span className="error-message">
+                      {fieldErrors.discountPercentage}
+                    </span>
                   )}
                 </div>
 
@@ -1518,111 +1522,58 @@ const AdminOffersPage = () => {
       )}
 
       {/* DELETE CONFIRMATION MODAL */}
-      {deleteConfirmModal.isOpen && (
-        <div
-          className="admin-modal-backdrop"
-          onClick={() => setDeleteConfirmModal({ isOpen: false, offer: null })}
-        >
-          <div
-            className="admin-confirm-modal-box"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="admin-modal-title">Delete Offer</h2>
-            <p className="admin-confirm-modal-msg">
-              Are you sure you want to delete{" "}
-              <strong>"{deleteConfirmModal.offer?.name}"</strong>? This action
-              cannot be undone.
-            </p>
-            <div className="admin-confirm-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() =>
-                  setDeleteConfirmModal({ isOpen: false, offer: null })
-                }
-                disabled={actionLoadingId !== null}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="admin-btn-danger"
-                onClick={handleDeleteOffer}
-                disabled={actionLoadingId !== null}
-              >
-                {actionLoadingId ? "Deleting..." : "Confirm Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={deleteConfirmModal.isOpen}
+        title="Delete Offer"
+        warning="This action cannot be undone."
+        variant="danger"
+        confirmText="Confirm Delete"
+        loading={actionLoadingId !== null}
+        onCancel={() => setDeleteConfirmModal({ isOpen: false, offer: null })}
+        onConfirm={handleDeleteOffer}
+      >
+        Are you sure you want to delete{" "}
+        <strong>"{deleteConfirmModal.offer?.name}"</strong>?
+      </ConfirmModal>
 
       {/* STATUS CONFIRMATION MODAL */}
-      {statusConfirmModal.isOpen && (
-        <div
-          className="admin-modal-backdrop"
-          onClick={() => setStatusConfirmModal({ isOpen: false, offer: null })}
-        >
-          <div
-            className="admin-confirm-modal-box"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="admin-modal-title">
-              {statusConfirmModal.offer?.isActive
-                ? "Deactivate Offer"
-                : "Activate Offer"}
-            </h2>
-            <p className="admin-confirm-modal-msg">
-              {statusConfirmModal.offer?.isActive ? (
-                <>
-                  Are you sure you want to deactivate offer{" "}
-                  <strong>"{statusConfirmModal.offer?.name}"</strong>? This
-                  discount will immediately stop applying to eligible items in
-                  the store.
-                </>
-              ) : (
-                <>
-                  Are you sure you want to activate offer{" "}
-                  <strong>"{statusConfirmModal.offer?.name}"</strong>? This
-                  discount will start applying to eligible items in the store.
-                </>
-              )}
-            </p>
-            <div className="admin-confirm-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() =>
-                  setStatusConfirmModal({ isOpen: false, offer: null })
-                }
-                disabled={actionLoadingId !== null}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={
-                  statusConfirmModal.offer?.isActive
-                    ? "admin-btn-danger"
-                    : "admin-btn-primary"
-                }
-                onClick={async () => {
-                  const targetOffer = statusConfirmModal.offer;
-                  setStatusConfirmModal({ isOpen: false, offer: null });
-                  if (targetOffer) {
-                    await handleToggleStatus(targetOffer._id);
-                  }
-                }}
-                disabled={actionLoadingId !== null}
-              >
-                {statusConfirmModal.offer?.isActive
-                  ? "Confirm Deactivate"
-                  : "Confirm Activate"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={statusConfirmModal.isOpen}
+        title={
+          statusConfirmModal.offer?.isActive
+            ? "Deactivate Offer"
+            : "Activate Offer"
+        }
+        variant={statusConfirmModal.offer?.isActive ? "danger" : "success"}
+        confirmText={
+          statusConfirmModal.offer?.isActive
+            ? "Confirm Deactivate"
+            : "Confirm Activate"
+        }
+        loading={actionLoadingId !== null}
+        onCancel={() => setStatusConfirmModal({ isOpen: false, offer: null })}
+        onConfirm={async () => {
+          const targetOffer = statusConfirmModal.offer;
+          setStatusConfirmModal({ isOpen: false, offer: null });
+          if (targetOffer) {
+            await handleToggleStatus(targetOffer._id);
+          }
+        }}
+      >
+        {statusConfirmModal.offer?.isActive ? (
+          <>
+            Are you sure you want to deactivate offer{" "}
+            <strong>"{statusConfirmModal.offer?.name}"</strong>? This discount
+            will immediately stop applying to eligible items in the store.
+          </>
+        ) : (
+          <>
+            Are you sure you want to activate offer{" "}
+            <strong>"{statusConfirmModal.offer?.name}"</strong>? This discount
+            will start applying to eligible items in the store.
+          </>
+        )}
+      </ConfirmModal>
     </div>
   );
 };

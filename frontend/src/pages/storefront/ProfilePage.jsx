@@ -236,7 +236,7 @@ export const ProfilePage = () => {
 
     try {
       setIsUploadingAvatar(true);
-      const res = await updateAvatarApi(formData);
+      await updateAvatarApi(formData);
       showToast("Profile photo updated successfully!");
       if (checkSession) {
         await checkSession();

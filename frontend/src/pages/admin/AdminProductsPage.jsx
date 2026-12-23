@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import ConfirmModal from "../../components/common/ConfirmModal";
+import AlertBanner from "../../components/common/AlertBanner";
 import {
   getAdminProducts,
   getAdminCategories,
@@ -257,12 +259,8 @@ const AdminProductsPage = () => {
       </div>
 
       {/* Notifications */}
-      {successToast && (
-        <div className="admin-alert-banner alert-success">{successToast}</div>
-      )}
-      {errorMessage && (
-        <div className="admin-alert-banner alert-danger">{errorMessage}</div>
-      )}
+      <AlertBanner message={successToast} type="success" />
+      <AlertBanner message={errorMessage} type="error" />
 
       {/* Search & Filter Controls Bar */}
       <div className="admin-controls-bar">
@@ -349,9 +347,7 @@ const AdminProductsPage = () => {
                       }}
                     >
                       <span>{c.name}</span>
-                      {isSelected && (
-                        <span className="dropdown-check">✓</span>
-                      )}
+                      {isSelected && <span className="dropdown-check">✓</span>}
                     </button>
                   );
                 })}
@@ -395,9 +391,7 @@ const AdminProductsPage = () => {
                       }}
                     >
                       <span>{opt.label}</span>
-                      {isSelected && (
-                        <span className="dropdown-check">✓</span>
-                      )}
+                      {isSelected && <span className="dropdown-check">✓</span>}
                     </button>
                   );
                 })}
@@ -443,9 +437,7 @@ const AdminProductsPage = () => {
                       }}
                     >
                       <span>{opt.label}</span>
-                      {isSelected && (
-                        <span className="dropdown-check">✓</span>
-                      )}
+                      {isSelected && <span className="dropdown-check">✓</span>}
                     </button>
                   );
                 })}
@@ -752,86 +744,41 @@ const AdminProductsPage = () => {
       </div>
 
       {/* Listing / Unlisting Confirmation Modal */}
-      {toggleModal.isOpen && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal-box">
-            <h3 className="admin-modal-title">
-              {toggleModal.product?.isListed
-                ? "Unlist Product"
-                : "Publish Product to Storefront"}
-            </h3>
-            <p className="admin-modal-message">
-              Are you sure you want to{" "}
-              {toggleModal.product?.isListed ? "hide" : "publish"}{" "}
-              <strong>{toggleModal.product?.name}</strong>?
-              {toggleModal.product?.isListed && (
-                <span className="admin-modal-warning">
-                  {" "}
-                  This product and all its variants will no longer appear or be
-                  purchasable by customers in the storefront catalog.
-                </span>
-              )}
-            </p>
-            <div className="admin-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() => setToggleModal({ isOpen: false, product: null })}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={`admin-modal-confirm-btn ${
-                  toggleModal.product?.isListed
-                    ? "btn-confirm-block"
-                    : "btn-confirm-unblock"
-                }`}
-                onClick={handleConfirmToggle}
-              >
-                Yes,{" "}
-                {toggleModal.product?.isListed
-                  ? "Unlist Product"
-                  : "Publish Product"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={toggleModal.isOpen}
+        title={
+          toggleModal.product?.isListed
+            ? "Unlist Product"
+            : "Publish Product to Storefront"
+        }
+        warning={
+          toggleModal.product?.isListed
+            ? "This product and all its variants will no longer appear or be purchasable by customers in the storefront catalog."
+            : ""
+        }
+        variant={toggleModal.product?.isListed ? "danger" : "success"}
+        confirmText={`Yes, ${toggleModal.product?.isListed ? "Unlist Product" : "Publish Product"}`}
+        onCancel={() => setToggleModal({ isOpen: false, product: null })}
+        onConfirm={handleConfirmToggle}
+      >
+        Are you sure you want to{" "}
+        {toggleModal.product?.isListed ? "hide" : "publish"}{" "}
+        <strong>{toggleModal.product?.name}</strong>?
+      </ConfirmModal>
 
       {/* Delete Confirmation Modal */}
-      {deleteModal.isOpen && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal-box">
-            <h3 className="admin-modal-title">Delete Product</h3>
-            <p className="admin-modal-message">
-              Are you sure you want to delete{" "}
-              <strong>{deleteModal.product?.name}</strong>?
-              <span className="admin-modal-warning">
-                {" "}
-                This will permanently remove the product and all associated
-                size/color variants.
-              </span>
-            </p>
-            <div className="admin-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() => setDeleteModal({ isOpen: false, product: null })}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="admin-modal-confirm-btn btn-confirm-block"
-                onClick={handleConfirmDelete}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        title="Delete Product"
+        warning="This will permanently remove the product and all associated size/color variants."
+        variant="danger"
+        confirmText="Delete"
+        onCancel={() => setDeleteModal({ isOpen: false, product: null })}
+        onConfirm={handleConfirmDelete}
+      >
+        Are you sure you want to delete{" "}
+        <strong>{deleteModal.product?.name}</strong>?
+      </ConfirmModal>
 
       {/* Add / Edit Product Modal */}
       <AddProductModal

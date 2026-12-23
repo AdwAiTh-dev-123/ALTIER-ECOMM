@@ -53,7 +53,7 @@ export const OrdersPage = () => {
       if (res.data.success) {
         setOrders(res.data.orders || []);
       }
-    } catch (err) {
+    } catch {
       setErrorMessage("Unable to load your orders. Please try again.");
     } finally {
       setIsLoading(false);
@@ -67,23 +67,6 @@ export const OrdersPage = () => {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchOrders();
-  };
-
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case "Delivered":
-        return "badge-status-delivered";
-      case "Cancelled":
-        return "badge-status-cancelled";
-      case "Shipped":
-      case "Out for Delivery":
-        return "badge-status-shipped";
-      case "Return Requested":
-      case "Returned":
-        return "badge-status-return";
-      default:
-        return "badge-status-pending";
-    }
   };
 
   return (

@@ -1,0 +1,86 @@
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.admin-modal-box {
+  background-color: #ffffff;
+  width: 90%;
+  max-width: 440px;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.admin-modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary, #1c1917);
+}
+
+.admin-modal-message {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #44403c);
+  line-height: 1.45;
+}
+
+.admin-modal-warning {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--danger, #dc2626);
+  font-size: 0.82rem;
+}
+
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.admin-modal-actions .admin-btn-secondary {
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle, #e7e5e4);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--text-primary, #1c1917);
+  cursor: pointer;
+}
+
+.admin-modal-actions .admin-btn-secondary:hover {
+  background-color: var(--bg-muted, #f5f4f0);
+}
+
+.admin-modal-confirm-btn {
+  padding: 0.45rem 1rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-confirm-block {
+  background-color: var(--danger, #dc2626);
+  color: #ffffff;
+}
+
+.btn-confirm-unblock {
+  background-color: var(--success, #15803d);
+  color: #ffffff;
+}
+
+.admin-modal-confirm-btn:disabled,
+.admin-modal-actions .admin-btn-secondary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

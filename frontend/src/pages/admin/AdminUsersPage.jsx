@@ -3,6 +3,8 @@ import { getAdminUsers, toggleBlockUserStatus } from "../../api/adminApi";
 import { useAuth } from "../../context/AuthContext";
 import Pagination from "../../components/common/Pagination";
 import "../../styles/admins/AdminUsersPage.css";
+import ConfirmModal from "../../components/common/ConfirmModal";
+import AlertBanner from "../../components/common/AlertBanner";
 
 const AdminUsersPage = () => {
   const { user: currentAdmin } = useAuth();
@@ -156,12 +158,8 @@ const AdminUsersPage = () => {
       </div>
 
       {/* Alerts */}
-      {successToast && (
-        <div className="admin-alert-banner alert-success">{successToast}</div>
-      )}
-      {errorMessage && (
-        <div className="admin-alert-banner alert-danger">{errorMessage}</div>
-      )}
+      <AlertBanner message={successToast} type="success" />
+      <AlertBanner message={errorMessage} type="error" />
 
       {/* Search & Filters */}
       <div className="admin-controls-bar">
@@ -270,7 +268,9 @@ const AdminUsersPage = () => {
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className={tableLoading ? "admin-tbody-loading" : "admin-tbody"}>
+            <tbody
+              className={tableLoading ? "admin-tbody-loading" : "admin-tbody"}
+            >
               {initialLoading ? (
                 <tr>
                   <td colSpan="6" className="admin-loading-cell">
@@ -374,48 +374,27 @@ const AdminUsersPage = () => {
         />
       </div>
 
-      {/* Confirmation Modal */}
-      {confirmModal.isOpen && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal-box">
-            <h3 className="admin-modal-title">
-              {confirmModal.user?.isBlocked
-                ? "Unblock Account"
-                : "Block User Account"}
-            </h3>
-            <p className="admin-modal-message">
-              Are you sure you want to{" "}
-              {confirmModal.user?.isBlocked ? "unblock" : "restrict"}{" "}
-              <strong>{confirmModal.user?.name}</strong> (
-              {confirmModal.user?.email})?
-              {!confirmModal.user?.isBlocked && (
-                <span className="admin-modal-warning">
-                  {" "}
-                  This user will immediately be blocked from logging in or using
-                  the storefront.
-                </span>
-              )}
-            </p>
-            <div className="admin-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() => setConfirmModal({ isOpen: false, user: null })}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={`admin-modal-confirm-btn ${confirmModal.user?.isBlocked ? "btn-confirm-unblock" : "btn-confirm-block"}`}
-                onClick={handleConfirmToggle}
-              >
-                Yes,{" "}
-                {confirmModal.user?.isBlocked ? "Unblock" : "Block Account"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        title={
+          confirmModal.user?.isBlocked
+            ? "Unblock Account"
+            : "Block User Account"
+        }
+        warning={
+          !confirmModal.user?.isBlocked
+            ? "This user will immediately be blocked from logging in or using the storefront."
+            : ""
+        }
+        variant={confirmModal.user?.isBlocked ? "success" : "danger"}
+        confirmText={`Yes, ${confirmModal.user?.isBlocked ? "Unblock" : "Block Account"}`}
+        onCancel={() => setConfirmModal({ isOpen: false, user: null })}
+        onConfirm={handleConfirmToggle}
+      >
+        Are you sure you want to{" "}
+        {confirmModal.user?.isBlocked ? "unblock" : "restrict"}{" "}
+        <strong>{confirmModal.user?.name}</strong> ({confirmModal.user?.email})?
+      </ConfirmModal>
     </div>
   );
 };

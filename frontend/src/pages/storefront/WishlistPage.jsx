@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
-import { getStorefrontProductById } from "../../api/shopApi";
+import ConfirmModal from "../../components/common/ConfirmModal"; //
 import "../../styles/storefront/WishlistPage.css";
 
 export const WishlistPage = () => {
@@ -57,7 +57,6 @@ export const WishlistPage = () => {
           {(localFeedback || feedback).message}
         </div>
       )}
-
       {/* Header Row */}
       <div className="cart-header-row">
         <div>
@@ -75,7 +74,6 @@ export const WishlistPage = () => {
           </button>
         )}
       </div>
-
       {wishlist.length === 0 ? (
         /* Empty State */
         <div className="empty-cart-view">
@@ -180,94 +178,50 @@ export const WishlistPage = () => {
           </div>
         </div>
       )}
-      {/* Clear Wishlist Confirmation Modal */}
-      {showClearConfirm && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setShowClearConfirm(false)}
-        >
-          <div
-            className="wishlist-confirm-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="wishlist-confirm-icon">🔖</div>
-            <h3 className="wishlist-confirm-title">Clear Entire Wishlist?</h3>
-            <p className="wishlist-confirm-desc">
-              Are you sure you want to remove all saved silhouettes from your
-              wishlist?
-            </p>
-            <div className="wishlist-confirm-actions">
-              <button
-                type="button"
-                className="btn btn-secondary wishlist-confirm-btn"
-                onClick={() => setShowClearConfirm(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="wishlist-confirm-btn wishlist-confirm-btn-danger"
-                onClick={() => {
-                  clearWishlist();
-                  setShowClearConfirm(false);
-                }}
-              >
-                Clear All
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Single Item Remove Confirmation Modal */}
-      {itemToRemove && (
-        <div className="modal-backdrop" onClick={() => setItemToRemove(null)}>
-          <div
-            className="wishlist-confirm-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="wishlist-confirm-icon">🔖</div>
-            <h3 className="wishlist-confirm-title">Remove from Wishlist?</h3>
-            <p className="wishlist-confirm-desc">
-              Are you sure you want to remove{" "}
-              <strong>
-                "{itemToRemove.name || itemToRemove.title || "this garment"}"
-              </strong>
-              {(itemToRemove.color || itemToRemove.size) && (
-                <span>
-                  {" "}
-                  ({itemToRemove.color || ""}
-                  {itemToRemove.color && itemToRemove.size ? " · " : ""}
-                  {itemToRemove.size ? `Size: ${itemToRemove.size}` : ""})
-                </span>
-              )}{" "}
-              from your saved silhouettes?
-            </p>
-            <div className="wishlist-confirm-actions">
-              <button
-                type="button"
-                className="btn btn-secondary wishlist-confirm-btn"
-                onClick={() => setItemToRemove(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="wishlist-confirm-btn wishlist-confirm-btn-danger"
-                onClick={() => {
-                  removeFromWishlist(
-                    itemToRemove._id,
-                    itemToRemove.variantId || itemToRemove.selectedVariant?._id,
-                  );
-                  setItemToRemove(null);
-                }}
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={showClearConfirm}
+        title="Clear Entire Wishlist?"
+        confirmText="Clear All"
+        cancelText="Cancel"
+        variant="danger"
+        onCancel={() => setShowClearConfirm(false)}
+        onConfirm={() => {
+          clearWishlist();
+          setShowClearConfirm(false);
+        }}
+      >
+        Are you sure you want to remove all saved silhouettes from your
+        wishlist?
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={Boolean(itemToRemove)}
+        title="Remove from Wishlist?"
+        confirmText="Remove"
+        cancelText="Cancel"
+        variant="danger"
+        onCancel={() => setItemToRemove(null)}
+        onConfirm={() => {
+          removeFromWishlist(
+            itemToRemove._id,
+            itemToRemove.variantId || itemToRemove.selectedVariant?._id,
+          );
+          setItemToRemove(null);
+        }}
+      >
+        Are you sure you want to remove{" "}
+        <strong>
+          "{itemToRemove?.name || itemToRemove?.title || "this garment"}"
+        </strong>
+        {(itemToRemove?.color || itemToRemove?.size) && (
+          <span>
+            {" "}
+            ({itemToRemove?.color || ""}
+            {itemToRemove?.color && itemToRemove?.size ? " · " : ""}
+            {itemToRemove?.size ? `Size: ${itemToRemove?.size}` : ""})
+          </span>
+        )}{" "}
+        from your saved silhouettes?
+      </ConfirmModal>
     </div>
   );
 };
