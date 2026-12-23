@@ -60,7 +60,10 @@ export function reviewAdminReturnRequest(orderId, data) {
   return api.patch(`/admin/orders/${orderId}/return-review`, data);
 }
 export function reviewAdminItemReturnRequest(orderId, itemId, data) {
-  return api.patch(`/admin/orders/${orderId}/items/${itemId}/return-review`, data);
+  return api.patch(
+    `/admin/orders/${orderId}/items/${itemId}/return-review`,
+    data,
+  );
 }
 
 export function downloadAdminOrderInvoiceApi(orderId) {
@@ -121,4 +124,10 @@ export function deleteAdminOffer(offerId) {
 
 export function updateAdminOffer(offerId, data) {
   return api.put(`/admin/offers/${offerId}`, data);
+}
+
+export function uploadAdminProductImage(formData) {
+  return api.post("/admin/upload-image", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 }

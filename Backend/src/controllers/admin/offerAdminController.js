@@ -4,7 +4,7 @@ import {
   updateExistingOffer,
   toggleOfferStatus,
   deleteOffer,
-} from "../../services/admin/offerAdminService.js";
+} from "../../services/admin/index.js";
 
 import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 
