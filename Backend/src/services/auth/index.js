@@ -9,3 +9,4 @@ export { updateUserAvatarService } from "./updateUserAvatarService.js";
 export { sendChangeEmailOtp } from "./sendChangeEmailOtp.js";
 export { changeUserEmail } from "./changeUserEmail.js";
 export { updateUserProfile } from "./updateUserProfile.js";
+export { getUserById } from "./getUserById.js";

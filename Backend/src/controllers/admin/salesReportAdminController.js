@@ -1,4 +1,4 @@
-import { fetchSalesReportService } from "../../services/admin/fetchSalesReportService.js";
+import { fetchSalesReportService } from "../../services/admin/index.js";
 import {
   generateExcelSalesReport,
   generatePdfSalesReport,

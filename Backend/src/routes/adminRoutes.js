@@ -1,8 +1,9 @@
 import express from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 import { adminMiddleware } from "../middlewares/adminMiddleware.js";
+import { uploadProductImage } from "../controllers/admin/uploadAdminController.js";
 import multer from "multer";
-import { uploadBufferToCloudinary } from "../config/cloudinary.js";
+import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
 import {
   getAllUsers,
   toggleUserBlock,
@@ -56,7 +57,6 @@ import {
   removeOffer,
 } from "../controllers/admin/offerAdminController.js";
 
-import { HTTP_STATUS, MESSAGES } from "../constants/index.js";
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
@@ -109,27 +109,7 @@ router.put(
 router.patch("/products/:id", toggleProductListing);
 router.delete("/products/:id", deleteProduct);
 
-router.post("/upload-image", upload.single("image"), async (req, res, next) => {
-  try {
-    if (!req.file) {
-      return res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: MESSAGES.COMMON.NO_IMAGE_PROVIDED,
-      });
-    }
-
-    const secureUrl = await uploadBufferToCloudinary(
-      req.file.buffer,
-      "altier/products",
-    );
-    return res.status(HTTP_STATUS.OK).json({
-      success: true,
-      url: secureUrl,
-    });
-  } catch (err) {
-    next(err);
-  }
-});
+router.post("/upload-image", upload.single("image"), uploadProductImage);
 
 //order management
 router.get("/orders", getAllAdminOrders);

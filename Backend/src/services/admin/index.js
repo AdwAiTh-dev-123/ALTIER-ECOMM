@@ -1,25 +1,46 @@
-export { fetchAllCategories } from "./fetchAllCategories.js";
-export { createNewCategory } from "./createNewCategory.js";
-export { updateCategoryDetails } from "./updateCategoryDetails.js";
-export { toggleCategoryListingStatus } from "./toggleCategoryListingStatus.js";
-export { softDeleteCategory } from "./softDeleteCategory.js";
-export { fetchAllOrdersForAdmin } from "./fetchAllOrdersForAdmin.js";
-export { fetchAdminOrderById } from "./fetchAdminOrderById.js";
-export { updateOrderStatusWorkflow } from "./updateOrderStatusWorkflow.js";
-export { reviewCustomerReturnRequest } from "./reviewCustomerReturnRequest.js";
-export { reviewCustomerItemReturnRequest } from "./reviewCustomerItemReturnRequest.js";
-export { fetchAllAdminProducts } from "./fetchAllAdminProducts.js";
-export { createProductWithVariantsService } from "./createProductWithVariantsService.js";
-export { updateProductWithVariantsService } from "./updateProductWithVariantsService.js";
-export { toggleProductListingStatus } from "./toggleProductListingStatus.js";
-export { deleteProductAndVariants } from "./deleteProductAndVariants.js";
-export { fetchAllUsers } from "./fetchAllUsers.js";
-export { toggleUserBlockStatus } from "./toggleUserBlockStatus.js";
+// Category services
+export { fetchAllCategories } from "./category/fetchAllCategories.js";
+export { createNewCategory } from "./category/createNewCategory.js";
+export { updateCategoryDetails } from "./category/updateCategoryDetails.js";
+export { toggleCategoryListingStatus } from "./category/toggleCategoryListingStatus.js";
+export { softDeleteCategory } from "./category/softDeleteCategory.js";
 
+// Order services
+export { fetchAllOrdersForAdmin } from "./order/fetchAllOrdersForAdmin.js";
+export { fetchAdminOrderById } from "./order/fetchAdminOrderById.js";
+export { updateOrderStatusWorkflow } from "./order/updateOrderStatusWorkflow.js";
+export { reviewCustomerReturnRequest } from "./order/reviewCustomerReturnRequest.js";
+export { reviewCustomerItemReturnRequest } from "./order/reviewCustomerItemReturnRequest.js";
+
+// Product services
+export { fetchAllAdminProducts } from "./product/fetchAllAdminProducts.js";
+export { createProductWithVariantsService } from "./product/createProductWithVariantsService.js";
+export { updateProductWithVariantsService } from "./product/updateProductWithVariantsService.js";
+export { toggleProductListingStatus } from "./product/toggleProductListingStatus.js";
+export { deleteProductAndVariants } from "./product/deleteProductAndVariants.js";
+export { uploadProductImageService } from "./product/uploadProductImageService.js";
+
+// User services
+export { fetchAllUsers } from "./user/fetchAllUsers.js";
+export { toggleUserBlockStatus } from "./user/toggleUserBlockStatus.js";
+
+// Coupon services
 export {
   createNewCoupon,
   updateExistingCoupon,
   fetchAllCoupons,
   toggleCouponActiveStatus,
   softDeleteCoupon,
-} from "./couponAdminService.js";
+} from "./coupon/couponAdminService.js";
+
+// Offer services
+export {
+  createNewOffer,
+  fetchAllOffers,
+  updateExistingOffer,
+  toggleOfferStatus,
+  deleteOffer,
+} from "./offer/offerAdminService.js";
+
+// Sales report services
+export { fetchSalesReportService } from "./report/fetchSalesReportService.js";

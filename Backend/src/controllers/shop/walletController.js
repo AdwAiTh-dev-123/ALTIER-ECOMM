@@ -2,8 +2,8 @@ import {
   getOrCreateWallet,
   initiateAddMoney,
   verifyAndCreditWallet,
-} from "../../services/shop/walletService.js";
-import { processWalletOrder } from "../../services/shop/processWalletOrder.js";
+  processWalletOrder,
+} from "../../services/shop/index.js";
 
 import { HTTP_STATUS, MESSAGES } from "../../constants/index.js";
 

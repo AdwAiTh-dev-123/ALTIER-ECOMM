@@ -3,10 +3,10 @@ import {
   getAdminCategories,
   createAdminProduct,
   updateAdminProduct,
+  uploadAdminProductImage,
 } from "../../api/adminApi";
 import "../../styles/admins/AdminProductModal.css";
 import ImageCropperModal from "./ImageCropperModal";
-import axiosClient from "../../api/axiosClient";
 
 const AVAILABLE_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
 const AVAILABLE_GENDERS = ["Men", "Women", "Kids"];
@@ -263,9 +263,7 @@ const AddProductModal = ({
     try {
       const formData = new FormData();
       formData.append("image", croppedBlob, "product.webp");
-      const res = await axiosClient.post("/admin/upload-image", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const res = await uploadAdminProductImage(formData);
       const cloudinaryUrl = res.data.url;
 
       setVariants((prev) =>
