@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { createAdminCategory } from "../../api/adminApi";
+import AlertBanner from "../../components/common/AlertBanner";
 
 const AdminAddCategoryPage = () => {
   const navigate = useNavigate();
@@ -75,12 +76,8 @@ const AdminAddCategoryPage = () => {
         </div>
       </div>
 
-      {errorMessage && (
-        <div className="admin-alert-banner alert-danger">{errorMessage}</div>
-      )}
-      {successMessage && (
-        <div className="admin-alert-banner alert-success">{successMessage}</div>
-      )}
+      <AlertBanner message={errorMessage} type="error" />
+      <AlertBanner message={successMessage} type="success" />
 
       <div className="admin-panel-card" style={{ maxWidth: "680px" }}>
         <form

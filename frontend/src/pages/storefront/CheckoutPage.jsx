@@ -32,8 +32,7 @@ const loadRazorpayScript = () => {
 
 export const CheckoutPage = () => {
   const navigate = useNavigate();
-  const { cartItems, getSubtotal, getShippingFee, getTotalAmount, fetchCart } =
-    useCart();
+  const { cartItems, getSubtotal, fetchCart } = useCart();
 
   // Address state
   const [addresses, setAddresses] = useState([]);
@@ -77,7 +76,7 @@ export const CheckoutPage = () => {
           setSelectedAddressId(list[0]._id);
         }
       }
-    } catch (err) {
+    } catch {
       setErrorMessage("Unable to load shipping addresses. Please refresh.");
     } finally {
       setIsLoadingAddresses(false);

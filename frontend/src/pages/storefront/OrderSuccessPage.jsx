@@ -20,7 +20,7 @@ export const OrderSuccessPage = () => {
           if (res.data.success) {
             setOrder(res.data.order);
           }
-        } catch (err) {
+        } catch {
           setError("Unable to load order details.");
         } finally {
           setIsLoading(false);

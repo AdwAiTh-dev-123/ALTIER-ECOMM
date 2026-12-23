@@ -7,6 +7,7 @@ import {
   downloadAdminOrderInvoiceApi,
 } from "../../api/adminApi";
 import Pagination from "../../components/common/Pagination";
+import AlertBanner from "../../components/common/AlertBanner";
 import "../../styles/admins/AdminOrdersPage.css";
 
 const STATUS_TRANSITIONS = {
@@ -256,21 +257,6 @@ export const AdminOrdersPage = () => {
     }
   };
 
-  const getStatusBadgeStyle = (status) => {
-    switch (status) {
-      case "Delivered":
-        return { background: "#ecfdf5", color: "#065f46" };
-      case "Cancelled":
-        return { background: "#fef2f2", color: "#991b1b" };
-      case "Return Requested":
-        return { background: "#fffbeb", color: "#b45309" };
-      case "Returned":
-        return { background: "#f3e8ff", color: "#6b21a8" };
-      default:
-        return { background: "#eff6ff", color: "#1e40af" };
-    }
-  };
-
   return (
     <div className="admin-page-container">
       {/* Page Header */}
@@ -284,13 +270,17 @@ export const AdminOrdersPage = () => {
         </div>
       </div>
 
-      {successToast && (
-        <div className="admin-orders-toast-success">✓ {successToast}</div>
-      )}
+      <AlertBanner
+        message={successToast ? `✓ ${successToast}` : ""}
+        type="success"
+        className="admin-orders-toast-success"
+      />
 
-      {errorMessage && (
-        <div className="admin-orders-toast-error">⚠️ {errorMessage}</div>
-      )}
+      <AlertBanner
+        message={errorMessage ? `⚠️ ${errorMessage}` : ""}
+        type="error"
+        className="admin-orders-toast-error"
+      />
 
       {/* Search & Filters */}
       <div className="admin-controls-card">

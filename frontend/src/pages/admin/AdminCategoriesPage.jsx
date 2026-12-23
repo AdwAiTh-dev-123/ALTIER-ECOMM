@@ -1,6 +1,7 @@
-// frontend/src/pages/admin/AdminCategoriesPage.jsx
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
+import ConfirmModal from "../../components/common/ConfirmModal";
+import AlertBanner from "../../components/common/AlertBanner";
 import {
   getAdminCategories,
   toggleCategoryStatus,
@@ -249,7 +250,12 @@ const AdminCategoriesPage = () => {
       return;
     }
 
-    setEditModal((prev) => ({ ...prev, loading: true, error: "", fieldErrors: {} }));
+    setEditModal((prev) => ({
+      ...prev,
+      loading: true,
+      error: "",
+      fieldErrors: {},
+    }));
 
     try {
       const res = await updateAdminCategory(editModal.categoryId, {
@@ -361,12 +367,8 @@ const AdminCategoriesPage = () => {
       </div>
 
       {/* Alerts */}
-      {successToast && (
-        <div className="admin-alert-banner alert-success">{successToast}</div>
-      )}
-      {errorMessage && (
-        <div className="admin-alert-banner alert-danger">{errorMessage}</div>
-      )}
+      <AlertBanner message={successToast} type="success" />
+      <AlertBanner message={errorMessage} type="error" />
 
       {/* Search & Filters */}
       <div className="admin-controls-bar">
@@ -478,11 +480,14 @@ const AdminCategoriesPage = () => {
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className={tableLoading ? "admin-tbody-loading" : "admin-tbody"}>
+            <tbody
+              className={tableLoading ? "admin-tbody-loading" : "admin-tbody"}
+            >
               {initialLoading ? (
                 <tr>
                   <td colSpan="5" className="admin-loading-cell">
-                    <div className="admin-spinner-inline"></div> Loading categories...
+                    <div className="admin-spinner-inline"></div> Loading
+                    categories...
                   </td>
                 </tr>
               ) : categories.length === 0 ? (
@@ -587,88 +592,39 @@ const AdminCategoriesPage = () => {
       </div>
 
       {/* Confirmation Modal */}
-      {confirmModal.isOpen && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal-box">
-            <h3 className="admin-modal-title">
-              {confirmModal.category?.isListed
-                ? "Unlist Category"
-                : "List Category"}
-            </h3>
-            <p className="admin-modal-message">
-              Are you sure you want to{" "}
-              {confirmModal.category?.isListed ? "hide" : "publish"}{" "}
-              <strong>{confirmModal.category?.name}</strong>?
-              {confirmModal.category?.isListed && (
-                <span className="admin-modal-warning">
-                  {" "}
-                  This category will no longer appear in the customer shop
-                  navigation or filters.
-                </span>
-              )}
-            </p>
-            <div className="admin-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() =>
-                  setConfirmModal({ isOpen: false, category: null })
-                }
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={`admin-modal-confirm-btn ${
-                  confirmModal.category?.isListed
-                    ? "btn-confirm-block"
-                    : "btn-confirm-unblock"
-                }`}
-                onClick={handleConfirmToggle}
-              >
-                Yes,{" "}
-                {confirmModal.category?.isListed
-                  ? "Unlist"
-                  : "Publish to Store"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        title={
+          confirmModal.category?.isListed ? "Unlist Category" : "List Category"
+        }
+        warning={
+          confirmModal.category?.isListed
+            ? "This category will no longer appear in the customer shop navigation or filters."
+            : ""
+        }
+        variant={confirmModal.category?.isListed ? "danger" : "success"}
+        confirmText={`Yes, ${confirmModal.category?.isListed ? "Unlist" : "Publish to Store"}`}
+        onCancel={() => setConfirmModal({ isOpen: false, category: null })}
+        onConfirm={handleConfirmToggle}
+      >
+        Are you sure you want to{" "}
+        {confirmModal.category?.isListed ? "hide" : "publish"}{" "}
+        <strong>{confirmModal.category?.name}</strong>?
+      </ConfirmModal>
 
       {/* Delete Confirmation Modal */}
-      {deleteModal.isOpen && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal-box">
-            <h3 className="admin-modal-title">Delete Category</h3>
-            <p className="admin-modal-message">
-              Are you sure you want to permanently delete{" "}
-              <strong>{deleteModal.category?.name}</strong>?
-              <span className="admin-modal-warning">
-                This action is permanent and cannot be undone.
-              </span>
-            </p>
-            <div className="admin-modal-actions">
-              <button
-                type="button"
-                className="admin-btn-secondary"
-                onClick={() =>
-                  setDeleteModal({ isOpen: false, category: null })
-                }
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="admin-modal-confirm-btn btn-confirm-block"
-                onClick={handleConfirmDelete}
-              >
-                Delete Permanently
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        title="Delete Category"
+        warning="This action is permanent and cannot be undone."
+        variant="danger"
+        confirmText="Delete Permanently"
+        onCancel={() => setDeleteModal({ isOpen: false, category: null })}
+        onConfirm={handleConfirmDelete}
+      >
+        Are you sure you want to permanently delete{" "}
+        <strong>{deleteModal.category?.name}</strong>?
+      </ConfirmModal>
 
       {/* Edit Category Modal */}
       {editModal.isOpen && (
@@ -692,14 +648,11 @@ const AdminCategoriesPage = () => {
               Update category details and storefront visibility.
             </p>
 
-            {editModal.error && (
-              <div
-                className="admin-alert-banner alert-danger"
-                style={{ marginBottom: "1rem" }}
-              >
-                {editModal.error}
-              </div>
-            )}
+            <AlertBanner
+              message={editModal.error}
+              type="error"
+              style={{ marginBottom: "1rem" }}
+            />
 
             <form onSubmit={handleSaveEdit}>
               <div style={{ marginBottom: "1rem" }}>
@@ -731,7 +684,9 @@ const AdminCategoriesPage = () => {
                   placeholder="e.g., Heavyweight Knitwear"
                 />
                 {editModal.fieldErrors?.name && (
-                  <span className="error-message">{editModal.fieldErrors.name}</span>
+                  <span className="error-message">
+                    {editModal.fieldErrors.name}
+                  </span>
                 )}
               </div>
 

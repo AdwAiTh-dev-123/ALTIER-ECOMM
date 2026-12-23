@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
+import ConfirmModal from "../../components/common/ConfirmModal"; //
 import { useWishlist } from "../../context/WishlistContext";
 import "../../styles/storefront/CartPage.css";
 
@@ -10,12 +11,6 @@ export const CartPage = () => {
     updateCartQuantity,
     removeFromCart,
     clearCart,
-    getSubtotal,
-    getTotalCount,
-    getShippingFee,
-    getTotalAmount,
-    hasInvalidItems,
-    hasUnlistedItems,
     cartToast,
     fetchCart,
   } = useCart();
@@ -34,7 +29,6 @@ export const CartPage = () => {
   const availableItems = cartItems.filter(
     (item) => item.isListed && item.stock > 0,
   );
-  const soldOutItems = cartItems.filter((item) => item.stock <= 0);
   const overStockItems = cartItems.filter(
     (item) => item.isListed && item.stock > 0 && item.quantity > item.stock,
   );
@@ -53,7 +47,6 @@ export const CartPage = () => {
 
   const hasUnlisted = unlistedItems.length > 0;
   const hasOverStock = overStockItems.length > 0;
-  const hasSoldOut = soldOutItems.length > 0;
 
   const handleSaveForLater = async (item) => {
     await toggleWishlist({
@@ -117,7 +110,7 @@ export const CartPage = () => {
       }
 
       navigate("/checkout");
-    } catch (err) {
+    } catch {
       setCheckoutWarning("Unable to verify bag items. Please try again.");
     } finally {
       setIsValidatingCheckout(false);
@@ -132,7 +125,6 @@ export const CartPage = () => {
           {cartToast.message}
         </div>
       )}
-
       {/* Page Header */}
       <div className="cart-header-row">
         <div>
@@ -151,7 +143,6 @@ export const CartPage = () => {
           </button>
         )}
       </div>
-
       {cartItems.length === 0 ? (
         /* Empty Cart State */
         <div className="empty-cart-view">
@@ -466,86 +457,40 @@ export const CartPage = () => {
           </aside>
         </div>
       )}
-
-      {/* Clear Bag Confirmation Modal */}
-      {showClearConfirm && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setShowClearConfirm(false)}
-        >
-          <div
-            className="cart-confirm-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="cart-confirm-icon">🗑️</div>
-            <h3 className="cart-confirm-title">Clear Shopping Bag?</h3>
-            <p className="cart-confirm-desc">
-              Are you sure you want to remove all {totalCount} item
-              {totalCount !== 1 ? "s" : ""} from your bag? This action cannot be
-              reversed.
-            </p>
-            <div className="cart-confirm-actions">
-              <button
-                type="button"
-                className="btn btn-secondary cart-confirm-btn"
-                onClick={() => setShowClearConfirm(false)}
-              >
-                Keep Items
-              </button>
-              <button
-                type="button"
-                className="cart-confirm-btn cart-confirm-btn-danger"
-                onClick={() => {
-                  clearCart();
-                  setShowClearConfirm(false);
-                }}
-              >
-                Clear Bag
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Remove Single Item Confirmation Modal */}
-      {itemToRemove && (
-        <div className="modal-backdrop" onClick={() => setItemToRemove(null)}>
-          <div
-            className="cart-confirm-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="cart-confirm-icon">🗑️</div>
-            <h3 className="cart-confirm-title">Remove Garment?</h3>
-            <p className="cart-confirm-desc">
-              Are you sure you want to remove{" "}
-              <strong>"{itemToRemove.title}"</strong>
-              {itemToRemove.color || itemToRemove.size
-                ? ` (${itemToRemove.color || ""}${itemToRemove.color && itemToRemove.size ? " · " : ""}${itemToRemove.size ? `Size: ${itemToRemove.size}` : ""})`
-                : ""}{" "}
-              from your shopping bag?
-            </p>
-            <div className="cart-confirm-actions">
-              <button
-                type="button"
-                className="btn btn-secondary cart-confirm-btn"
-                onClick={() => setItemToRemove(null)}
-              >
-                Keep Item
-              </button>
-              <button
-                type="button"
-                className="cart-confirm-btn cart-confirm-btn-danger"
-                onClick={async () => {
-                  await removeFromCart(itemToRemove.cartItemId);
-                  setItemToRemove(null);
-                }}
-              >
-                Remove Item
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={showClearConfirm}
+        title="Clear Shopping Bag?"
+        warning="This action cannot be reversed."
+        confirmText="Clear Bag"
+        cancelText="Keep Items"
+        variant="danger"
+        onCancel={() => setShowClearConfirm(false)}
+        onConfirm={() => {
+          clearCart();
+          setShowClearConfirm(false);
+        }}
+      >
+        Are you sure you want to remove all {totalCount} item
+        {totalCount !== 1 ? "s" : ""} from your bag?
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={Boolean(itemToRemove)}
+        title="Remove Garment?"
+        confirmText="Remove Item"
+        cancelText="Keep Item"
+        variant="danger"
+        onCancel={() => setItemToRemove(null)}
+        onConfirm={async () => {
+          await removeFromCart(itemToRemove.cartItemId);
+          setItemToRemove(null);
+        }}
+      >
+        Are you sure you want to remove <strong>"{itemToRemove?.title}"</strong>
+        {itemToRemove?.color || itemToRemove?.size
+          ? ` (${itemToRemove?.color || ""}${itemToRemove?.color && itemToRemove?.size ? " · " : ""}${itemToRemove?.size ? `Size: ${itemToRemove?.size}` : ""})`
+          : ""}{" "}
+        from your shopping bag?
+      </ConfirmModal>
     </div>
   );
 };
