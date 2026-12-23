@@ -201,30 +201,49 @@ const AdminSidebar = ({ isOpen = false, onClose = () => {} }) => {
         </NavLink>
       </div>
       <div className="admin-sidebar-footer">
-        <div className="admin-user-profile-card">
-          <div className="admin-avatar">
-            {(user?.name || "A").charAt(0).toUpperCase()}
-          </div>
-          <div className="admin-profile-info">
-            <div className="admin-profile-name">{user?.name || "Admin"}</div>
-            <div className="admin-profile-email">{user?.email}</div>
-          </div>
-          <button
-            onClick={logout}
-            className="admin-sidebar-logout-btn"
-            title="Log Out"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
+        <div className="admin-sidebar-footer">
+          <div className="admin-user-profile-card">
+            <Link
+              to="/admin/profile"
+              onClick={onClose}
+              className="admin-profile-link"
+              title="View & Edit Profile"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
+              <div className="admin-avatar">
+                {user?.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user?.name || "Admin"}
+                    className="admin-avatar-img"
+                  />
+                ) : (
+                  (user?.name || "A").charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="admin-profile-info">
+                <div className="admin-profile-name">
+                  {user?.name || "Admin"}
+                </div>
+                <div className="admin-profile-email">{user?.email}</div>
+              </div>
+            </Link>
+            <button
+              onClick={logout}
+              className="admin-sidebar-logout-btn"
+              title="Log Out"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </aside>

@@ -59,8 +59,8 @@ const AdminOffersPage = lazy(() => import("./pages/admin/AdminOffersPage"));
 const AdminSalesReportPage = lazy(
   () => import("./pages/admin/AdminSalesReportPage"),
 );
-
 const NotFoundPage = lazy(() => import("./pages/common/NotFoundPage"));
+const AdminProfilePage = lazy(() => import("./pages/admin/AdminProfilePage"));
 
 import "./App.css";
 import "./styles/storefront.css";
@@ -310,6 +310,7 @@ function App() {
             <Route path="coupons" element={<AdminCouponsPage />} />
             <Route path="offers" element={<AdminOffersPage />} />
             <Route path="sales-report" element={<AdminSalesReportPage />} />
+            <Route path="profile" element={<AdminProfilePage />} />
           </Route>
 
           {/* Fallback route */}
