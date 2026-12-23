@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import AvatarUploader from "../../components/profile/AvatarUploader";
+import AccountSecurityForms from "../../components/profile/AccountSecurityForms";
 import {
   getAddressesApi,
   addAddressApi,
@@ -8,14 +10,7 @@ import {
   deleteAddressApi,
   setDefaultAddressApi,
 } from "../../api/shopApi";
-import {
-  changePasswordApi,
-  updateAvatarApi,
-  sendChangeEmailOtpApi,
-  changeEmailApi,
-  updateProfileApi,
-} from "../../api/authApi";
-import OtpInput from "../../components/auth/OtpInput";
+import { updateProfileApi } from "../../api/authApi";
 import AddressModal from "../../components/common/AddressModal";
 import "../../styles/storefront/ProfilePage.css";
 import {
@@ -34,7 +29,7 @@ const loadRazorpayScript = () => {
     script.id = "razorpay-checkout-script";
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.onload = () => resolve(true);
-    script.onError = () => resolve(false);
+    script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
 };
@@ -51,7 +46,6 @@ export const ProfilePage = () => {
   const [nameInput, setNameInput] = useState(user?.name || "");
   const [isSavingName, setIsSavingName] = useState(false);
   const [nameFieldError, setNameFieldError] = useState("");
-  const [nameCardSuccess, setNameCardSuccess] = useState("");
 
   useEffect(() => {
     if (user?.name) {
@@ -84,13 +78,11 @@ export const ProfilePage = () => {
 
     setIsSavingName(true);
     setNameFieldError("");
-    setNameCardSuccess("");
 
     try {
       const res = await updateProfileApi({ name: trimmed });
       if (res.data?.success) {
         showToast("Username updated successfully!");
-        setNameCardSuccess("Username updated successfully!");
         if (updateUser) {
           updateUser({ name: trimmed });
         }
@@ -120,47 +112,6 @@ export const ProfilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
 
-  // Avatar upload state
-  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
-  const fileInputRef = useRef(null);
-
-  // Change password state
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  //Change Email State
-  const [newEmail, setNewEmail] = useState("");
-  const [emailOtp, setEmailOtp] = useState("");
-  const [emailStep, setEmailStep] = useState("FORM"); // "FORM" | "OTP"
-  const [emailTimer, setEmailTimer] = useState(60);
-  const [emailStatus, setEmailStatus] = useState({
-    loading: false,
-    error: "",
-    success: "",
-  });
-
-  useEffect(() => {
-    if (emailStep !== "OTP" || emailTimer <= 0) return;
-    const interval = setInterval(() => {
-      setEmailTimer((prev) => prev - 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [emailStep, emailTimer]);
-  const canResendEmailOtp = emailTimer === 0;
-
-  const [passwordStatus, setPasswordStatus] = useState({
-    loading: false,
-    error: "",
-    success: "",
-  });
-  const [emailFieldError, setEmailFieldError] = useState("");
-  const [passwordFieldErrors, setPasswordFieldErrors] = useState({});
   const [walletFieldError, setWalletFieldError] = useState("");
 
   // Global toast
@@ -172,17 +123,6 @@ export const ProfilePage = () => {
       setToast(null);
     }, 3500);
   };
-
-  // Live password criteria validation aligned with Brocamp Guideline 4 & Backend
-  const passwordChecks = {
-    length: passwordData.newPassword.length >= 8,
-    upper: /[A-Z]/.test(passwordData.newPassword),
-    lower: /[a-z]/.test(passwordData.newPassword),
-    number: /[0-9]/.test(passwordData.newPassword),
-    special: /[!@#$%^&*(),.?":{}|<>]/.test(passwordData.newPassword),
-  };
-
-  const isPasswordSecure = Object.values(passwordChecks).every(Boolean);
 
   // 1. Fetch Addresses
   const fetchAddresses = useCallback(async () => {
@@ -215,46 +155,7 @@ export const ProfilePage = () => {
     }
   }, [fetchAddresses, isAdmin]);
 
-  // 2. Avatar Upload Handlers
-  const handleAvatarClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  const handleAvatarChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      showToast("Please upload a valid image file (PNG, JPG, WEBP).", "error");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("avatar", file);
-
-    try {
-      setIsUploadingAvatar(true);
-      await updateAvatarApi(formData);
-      showToast("Profile photo updated successfully!");
-      if (checkSession) {
-        await checkSession();
-      }
-    } catch (err) {
-      showToast(
-        err.response?.data?.message || "Failed to upload profile picture",
-        "error",
-      );
-    } finally {
-      setIsUploadingAvatar(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    }
-  };
-
-  // 3. Address Handlers
+  // 2. Address Handlers
   const handleOpenAddModal = () => {
     setEditingAddress(null);
     setIsModalOpen(true);
@@ -306,178 +207,6 @@ export const ProfilePage = () => {
         err.response?.data?.message || "Failed to set default address",
         "error",
       );
-    }
-  };
-
-  // 4. Change Password Handler
-  const handlePasswordChange = async (e) => {
-    e.preventDefault();
-    setPasswordStatus({ loading: true, error: "", success: "" });
-    setPasswordFieldErrors({});
-
-    const errs = {};
-    if (!user?.googleId && !passwordData.currentPassword.trim()) {
-      errs.currentPassword = "Please enter your current password";
-    }
-
-    if (!passwordData.newPassword) {
-      errs.newPassword = "Please enter a new password";
-    } else if (!isPasswordSecure) {
-      errs.newPassword =
-        "New password must be at least 8 characters long and contain uppercase, lowercase, numbers, and special characters.";
-    }
-
-    if (!passwordData.confirmPassword) {
-      errs.confirmPassword = "Please confirm your new password";
-    } else if (passwordData.newPassword !== passwordData.confirmPassword) {
-      errs.confirmPassword =
-        "New password and confirmation password do not match";
-    }
-
-    if (Object.keys(errs).length > 0) {
-      setPasswordStatus({ loading: false, error: "", success: "" });
-      setPasswordFieldErrors(errs);
-      return;
-    }
-    setPasswordFieldErrors({});
-
-    try {
-      const res = await changePasswordApi({
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword,
-        confirmPassword: passwordData.confirmPassword,
-      });
-
-      setPasswordStatus({
-        loading: false,
-        error: "",
-        success: res.data.message || "Password changed successfully!",
-      });
-
-      setPasswordData({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-
-      showToast("Password updated successfully!");
-    } catch (err) {
-      setPasswordStatus({
-        loading: false,
-        error: err.response?.data?.message || "Failed to change password",
-        success: "",
-      });
-    }
-  };
-
-  // 5. Change Email Handlers
-  const handleInitiateChangeEmail = async (e) => {
-    e.preventDefault();
-    setEmailStatus({ loading: true, error: "", success: "" });
-    setEmailFieldError("");
-
-    const trimmed = newEmail.trim().toLowerCase();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!trimmed) {
-      setEmailStatus({ loading: false, error: "", success: "" });
-      setEmailFieldError("Please enter a new email address");
-      return;
-    }
-
-    if (!emailRegex.test(trimmed)) {
-      setEmailStatus({ loading: false, error: "", success: "" });
-      setEmailFieldError("Please provide a valid email format");
-      return;
-    }
-
-    if (trimmed === user?.email?.toLowerCase()) {
-      setEmailStatus({ loading: false, error: "", success: "" });
-      setEmailFieldError("New email cannot be identical to your current email");
-      return;
-    }
-
-    try {
-      await sendChangeEmailOtpApi({ newEmail: trimmed });
-      setEmailStep("OTP");
-      setEmailTimer(60);
-      setEmailOtp("");
-      setEmailStatus({
-        loading: false,
-        error: "",
-        success: `Verification code sent to ${trimmed}`,
-      });
-    } catch (err) {
-      setEmailStatus({
-        loading: false,
-        error:
-          err.response?.data?.message || "Failed to send verification code",
-        success: "",
-      });
-    }
-  };
-
-  const handleVerifyAndUpdateEmail = async (e) => {
-    e.preventDefault();
-    if (emailOtp.length !== 6) {
-      setEmailStatus((prev) => ({
-        ...prev,
-        error: "Please enter the complete 6-digit verification code",
-      }));
-      return;
-    }
-
-    setEmailStatus({ loading: true, error: "", success: "" });
-
-    try {
-      const res = await changeEmailApi({
-        newEmail: newEmail.trim().toLowerCase(),
-        otp: emailOtp,
-      });
-
-      setEmailStatus({
-        loading: false,
-        error: "",
-        success: res.data.message || "Email updated successfully!",
-      });
-
-      showToast("Email address updated successfully!");
-      setNewEmail("");
-      setEmailOtp("");
-      setEmailStep("FORM");
-
-      // Refresh current session so header & app state update instantly
-      if (checkSession) {
-        await checkSession();
-      }
-    } catch (err) {
-      setEmailStatus({
-        loading: false,
-        error: err.response?.data?.message || "Failed to update email",
-        success: "",
-      });
-    }
-  };
-
-  const handleResendEmailOtp = async () => {
-    if (!canResendEmailOtp || emailStatus.loading) return;
-    setEmailStatus({ loading: true, error: "", success: "" });
-
-    try {
-      await sendChangeEmailOtpApi({ newEmail: newEmail.trim().toLowerCase() });
-      setEmailTimer(60);
-      setEmailOtp("");
-      setEmailStatus({
-        loading: false,
-        error: "",
-        success: "A fresh verification code was sent to your new email",
-      });
-    } catch (err) {
-      setEmailStatus({
-        loading: false,
-        error: err.response?.data?.message || "Failed to resend code",
-        success: "",
-      });
     }
   };
 
@@ -602,86 +331,18 @@ export const ProfilePage = () => {
         </div>
       )}
 
-      {/* Hidden file input for Avatar upload */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleAvatarChange}
-        accept="image/*"
-        className="profile-hidden-input"
-      />
-
       {/* Profile Header Card */}
       <div className="profile-header-card">
         {/* Avatar with Camera badge */}
-        <div className="profile-avatar-wrapper">
-          <div
-            className="profile-avatar-circle"
-            onClick={handleAvatarClick}
-            title="Click to change profile picture"
-          >
-            {user?.avatar || user?.picture ? (
-              <img
-                src={user.avatar || user.picture}
-                alt={user.name}
-                className="profile-avatar-img"
-              />
-            ) : (
-              <span>{(user?.name || "U").charAt(0).toUpperCase()}</span>
-            )}
-
-            <div className="profile-avatar-hover-overlay">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                <circle cx="12" cy="13" r="4" />
-              </svg>
-              <span>Edit</span>
-            </div>
-
-            {isUploadingAvatar && (
-              <div className="avatar-uploading-overlay">
-                <div className="avatar-mini-spinner"></div>
-                <span>Uploading...</span>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="avatar-upload-badge-btn"
-            onClick={handleAvatarClick}
-            title="Upload new profile picture"
-            aria-label="Upload new profile picture"
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-          </button>
-        </div>
+        <AvatarUploader fallbackInitial="U" onToast={showToast} />
 
         <div className="profile-user-details">
           <span className="editorial-eyebrow">ACCOUNT OVERVIEW</span>
           {isEditingName ? (
-            <form onSubmit={handleSaveName} className="profile-inline-name-form">
+            <form
+              onSubmit={handleSaveName}
+              className="profile-inline-name-form"
+            >
               <input
                 type="text"
                 className={`profile-inline-name-input ${nameFieldError ? "input-error" : ""}`}
@@ -717,7 +378,12 @@ export const ProfilePage = () => {
               {nameFieldError && (
                 <div
                   className="error-message"
-                  style={{ width: "100%", marginTop: "4px", fontSize: "0.8rem", color: "#dc2626" }}
+                  style={{
+                    width: "100%",
+                    marginTop: "4px",
+                    fontSize: "0.8rem",
+                    color: "#dc2626",
+                  }}
                 >
                   {nameFieldError}
                 </div>
@@ -899,465 +565,7 @@ export const ProfilePage = () => {
 
           {/* TAB 2: Security & Password */}
           {activeTab === "security" && (
-            <>
-              {/* Change Username / Name Card */}
-              <div
-                className="profile-security-card"
-                style={{ marginBottom: "2rem" }}
-              >
-                <div className="security-card-header">
-                  <span className="editorial-eyebrow">PERSONAL DETAILS</span>
-                  <h2>Change Username</h2>
-                  <p>
-                    Current Name: <strong>{user?.name || "N/A"}</strong>
-                  </p>
-                </div>
-
-                {nameCardSuccess && (
-                  <div className="profile-status-banner success">
-                    ✓ {nameCardSuccess}
-                  </div>
-                )}
-
-                <form
-                  onSubmit={handleSaveName}
-                  className="password-change-form"
-                >
-                  <div className="profile-form-group">
-                    <label
-                      className="profile-form-label"
-                      htmlFor="personalNameInput"
-                    >
-                      Full Name / Username *
-                    </label>
-                    <input
-                      id="personalNameInput"
-                      type="text"
-                      className={`profile-form-input ${nameFieldError ? "input-error" : ""}`}
-                      placeholder="Enter your full name"
-                      value={nameInput}
-                      onChange={(e) => {
-                        setNameInput(e.target.value);
-                        if (nameFieldError) setNameFieldError("");
-                        if (nameCardSuccess) setNameCardSuccess("");
-                      }}
-                      disabled={isSavingName}
-                    />
-                    {nameFieldError && (
-                      <span className="error-message">{nameFieldError}</span>
-                    )}
-                  </div>
-
-                  <div className="security-form-actions">
-                    <button
-                      type="submit"
-                      className="btn-update-password"
-                      disabled={
-                        isSavingName ||
-                        !nameInput.trim() ||
-                        nameInput.trim() === user?.name
-                      }
-                    >
-                      {isSavingName ? "Saving..." : "Save Username"}
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              {/* Change Email Card */}
-              <div
-                className="profile-security-card"
-                style={{ marginBottom: "2rem" }}
-              >
-                <div className="security-card-header">
-                  <span className="editorial-eyebrow">CONTACT DETAILS</span>
-                  <h2>Change Email Address</h2>
-                  <p>
-                    Current Email: <strong>{user?.email}</strong>
-                  </p>
-                </div>
-
-                {emailStatus.error && (
-                  <div className="profile-status-banner error">
-                    {emailStatus.error}
-                  </div>
-                )}
-
-                {emailStatus.success && (
-                  <div className="profile-status-banner success">
-                    ✓ {emailStatus.success}
-                  </div>
-                )}
-
-                {emailStep === "FORM" ? (
-                  <form
-                    onSubmit={handleInitiateChangeEmail}
-                    className="password-change-form"
-                  >
-                    <div className="profile-form-group">
-                      <label
-                        className="profile-form-label"
-                        htmlFor="newEmailInput"
-                      >
-                        New Email Address *
-                      </label>
-                      <input
-                        id="newEmailInput"
-                        type="email"
-                        className={`profile-form-input ${emailFieldError ? "input-error" : ""}`}
-                        placeholder="Enter your new email address"
-                        value={newEmail}
-                        onChange={(e) => {
-                          setNewEmail(e.target.value);
-                          if (emailFieldError) setEmailFieldError("");
-                          if (emailStatus.error)
-                            setEmailStatus((prev) => ({ ...prev, error: "" }));
-                        }}
-                        disabled={emailStatus.loading}
-                      />
-                      {emailFieldError && (
-                        <span className="error-message">{emailFieldError}</span>
-                      )}
-                    </div>
-
-                    <div className="security-form-actions">
-                      <button
-                        type="submit"
-                        className="btn-update-password"
-                        disabled={emailStatus.loading}
-                      >
-                        {emailStatus.loading
-                          ? "Sending Code..."
-                          : "Send Verification Code"}
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <form
-                    onSubmit={handleVerifyAndUpdateEmail}
-                    className="password-change-form"
-                  >
-                    <p
-                      style={{
-                        fontSize: "0.9rem",
-                        color: "#666",
-                        margin: "0 0 1rem 0",
-                      }}
-                    >
-                      Enter the 6-digit code sent to <strong>{newEmail}</strong>
-                    </p>
-
-                    <OtpInput
-                      value={emailOtp}
-                      onChange={setEmailOtp}
-                      length={6}
-                      disabled={emailStatus.loading}
-                    />
-
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginTop: "1rem",
-                        fontSize: "0.85rem",
-                      }}
-                    >
-                      <span style={{ color: "#777" }}>
-                        {canResendEmailOtp
-                          ? "Didn't receive code?"
-                          : `Resend in ${emailTimer}s`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleResendEmailOtp}
-                        disabled={!canResendEmailOtp || emailStatus.loading}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          color: canResendEmailOtp ? "#111" : "#aaa",
-                          fontWeight: "600",
-                          cursor: canResendEmailOtp ? "pointer" : "not-allowed",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Resend Code
-                      </button>
-                    </div>
-
-                    <div
-                      className="security-form-actions"
-                      style={{
-                        display: "flex",
-                        gap: "1rem",
-                        marginTop: "1rem",
-                      }}
-                    >
-                      <button
-                        type="submit"
-                        className="btn-update-password"
-                        disabled={emailStatus.loading || emailOtp.length !== 6}
-                      >
-                        {emailStatus.loading
-                          ? "Verifying..."
-                          : "Verify & Update Email"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEmailStep("FORM");
-                          setEmailOtp("");
-                          setEmailStatus({
-                            loading: false,
-                            error: "",
-                            success: "",
-                          });
-                        }}
-                        style={{
-                          background: "none",
-                          border: "1px solid #ddd",
-                          padding: "0.75rem 1.25rem",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          fontWeight: "500",
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-              <section className="profile-security-card">
-                <div className="security-card-header">
-                  <span className="editorial-eyebrow">ACCOUNT PROTECTION</span>
-                  <h2>Change Password</h2>
-                  <p>
-                    Ensure your account is protected by using a strong password
-                    with at least 8 characters.
-                  </p>
-                </div>
-
-                {user?.googleId && (
-                  <div className="google-auth-notice">
-                    ℹ️ You are signed in via Google. If you create a password
-                    below, you will also be able to sign in using your email and
-                    password.
-                  </div>
-                )}
-
-                {passwordStatus.error && (
-                  <div className="profile-status-banner error">
-                    {passwordStatus.error}
-                  </div>
-                )}
-
-                {passwordStatus.success && (
-                  <div className="profile-status-banner success">
-                    ✓ {passwordStatus.success}
-                  </div>
-                )}
-
-                <form
-                  onSubmit={handlePasswordChange}
-                  className="password-change-form"
-                >
-                  {/* Current Password (Optional if user only logged in with Google) */}
-                  {!user?.googleId && (
-                    <div className="profile-form-group">
-                      <label
-                        className="profile-form-label"
-                        htmlFor="currentPassword"
-                      >
-                        Current Password *
-                      </label>
-                      <div className="password-input-wrapper">
-                        <input
-                          id="currentPassword"
-                          type={showCurrentPassword ? "text" : "password"}
-                          className={`profile-form-input ${passwordFieldErrors.currentPassword ? "input-error" : ""}`}
-                          value={passwordData.currentPassword}
-                          onChange={(e) => {
-                            setPasswordData((prev) => ({
-                              ...prev,
-                              currentPassword: e.target.value,
-                            }));
-                            if (passwordFieldErrors.currentPassword) {
-                              setPasswordFieldErrors((prev) => ({
-                                ...prev,
-                                currentPassword: "",
-                              }));
-                            }
-                          }}
-                          placeholder="Enter your current password"
-                        />
-                        <button
-                          type="button"
-                          className="password-toggle-btn"
-                          onClick={() =>
-                            setShowCurrentPassword((prev) => !prev)
-                          }
-                          tabIndex="-1"
-                        >
-                          {showCurrentPassword ? "Hide" : "Show"}
-                        </button>
-                      </div>
-                      {passwordFieldErrors.currentPassword && (
-                        <span className="error-message">
-                          {passwordFieldErrors.currentPassword}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* New Password */}
-                  <div className="profile-form-group">
-                    <label className="profile-form-label" htmlFor="newPassword">
-                      New Password *
-                    </label>
-                    <div className="password-input-wrapper">
-                      <input
-                        id="newPassword"
-                        type={showNewPassword ? "text" : "password"}
-                        className={`profile-form-input ${passwordFieldErrors.newPassword ? "input-error" : ""}`}
-                        value={passwordData.newPassword}
-                        onChange={(e) => {
-                          setPasswordData((prev) => ({
-                            ...prev,
-                            newPassword: e.target.value,
-                          }));
-                          if (passwordFieldErrors.newPassword) {
-                            setPasswordFieldErrors((prev) => ({
-                              ...prev,
-                              newPassword: "",
-                            }));
-                          }
-                        }}
-                        placeholder="At least 8 characters"
-                      />
-                      <button
-                        type="button"
-                        className="password-toggle-btn"
-                        onClick={() => setShowNewPassword((prev) => !prev)}
-                        tabIndex="-1"
-                      >
-                        {showNewPassword ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                    {passwordFieldErrors.newPassword && (
-                      <span className="error-message">
-                        {passwordFieldErrors.newPassword}
-                      </span>
-                    )}
-
-                    {/* Live Criteria Checklist */}
-                    <div className="profile-password-criteria">
-                      <div className="criteria-title">
-                        Password Requirements:
-                      </div>
-                      <ul className="criteria-list">
-                        <li
-                          className={`criteria-item ${passwordChecks.length ? "valid" : ""}`}
-                        >
-                          <span className="check-icon">
-                            {passwordChecks.length ? "✓" : "○"}
-                          </span>
-                          <span>At least 8 characters</span>
-                        </li>
-                        <li
-                          className={`criteria-item ${passwordChecks.upper ? "valid" : ""}`}
-                        >
-                          <span className="check-icon">
-                            {passwordChecks.upper ? "✓" : "○"}
-                          </span>
-                          <span>One uppercase letter (A-Z)</span>
-                        </li>
-                        <li
-                          className={`criteria-item ${passwordChecks.lower ? "valid" : ""}`}
-                        >
-                          <span className="check-icon">
-                            {passwordChecks.lower ? "✓" : "○"}
-                          </span>
-                          <span>One lowercase letter (a-z)</span>
-                        </li>
-                        <li
-                          className={`criteria-item ${passwordChecks.number ? "valid" : ""}`}
-                        >
-                          <span className="check-icon">
-                            {passwordChecks.number ? "✓" : "○"}
-                          </span>
-                          <span>One numeric digit (0-9)</span>
-                        </li>
-                        <li
-                          className={`criteria-item ${passwordChecks.special ? "valid" : ""}`}
-                        >
-                          <span className="check-icon">
-                            {passwordChecks.special ? "✓" : "○"}
-                          </span>
-                          <span>One special character (!@#$%^&*)</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Confirm Password */}
-                  <div className="profile-form-group">
-                    <label
-                      className="profile-form-label"
-                      htmlFor="confirmPassword"
-                    >
-                      Confirm New Password *
-                    </label>
-                    <div className="password-input-wrapper">
-                      <input
-                        id="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
-                        className={`profile-form-input ${passwordFieldErrors.confirmPassword ? "input-error" : ""}`}
-                        value={passwordData.confirmPassword}
-                        onChange={(e) => {
-                          setPasswordData((prev) => ({
-                            ...prev,
-                            confirmPassword: e.target.value,
-                          }));
-                          if (passwordFieldErrors.confirmPassword) {
-                            setPasswordFieldErrors((prev) => ({
-                              ...prev,
-                              confirmPassword: "",
-                            }));
-                          }
-                        }}
-                        placeholder="Re-enter new password"
-                      />
-                      <button
-                        type="button"
-                        className="password-toggle-btn"
-                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                        tabIndex="-1"
-                      >
-                        {showConfirmPassword ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                    {passwordFieldErrors.confirmPassword && (
-                      <span className="error-message">
-                        {passwordFieldErrors.confirmPassword}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="security-form-actions">
-                    <button
-                      type="submit"
-                      className="btn-update-password"
-                      disabled={passwordStatus.loading}
-                    >
-                      {passwordStatus.loading
-                        ? "Updating Password..."
-                        : "Update Password"}
-                    </button>
-                  </div>
-                </form>
-              </section>
-            </>
+            <AccountSecurityForms onToast={showToast} />
           )}
 
           {/* TAB 3: My Wallet */}
