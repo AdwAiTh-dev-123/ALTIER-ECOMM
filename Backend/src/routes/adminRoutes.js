@@ -109,7 +109,7 @@ router.put(
 router.patch("/products/:id", toggleProductListing);
 router.delete("/products/:id", deleteProduct);
 
-router.post("/upload-image", upload.single("image"), async (req, res) => {
+router.post("/upload-image", upload.single("image"), async (req, res, next) => {
   try {
     if (!req.file) {
       return res.status(HTTP_STATUS.BAD_REQUEST).json({
@@ -127,10 +127,7 @@ router.post("/upload-image", upload.single("image"), async (req, res) => {
       url: secureUrl,
     });
   } catch (err) {
-    return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
-      success: false,
-      message: err.message,
-    });
+    next(err);
   }
 });
 
