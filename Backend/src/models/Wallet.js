@@ -56,7 +56,7 @@ const WalletSchema = new mongoose.Schema(
     },
     transactions: [TransactionSchema],
   },
-  { timeStamps: true },
+  { timestamps: true },
 );
 
 export default mongoose.model("Wallet", WalletSchema);
