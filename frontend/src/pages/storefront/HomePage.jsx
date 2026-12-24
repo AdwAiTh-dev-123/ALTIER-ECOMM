@@ -59,9 +59,9 @@ export const HomePage = () => {
 
           <div className="circle-cats-track">
             {[
-              { label: "Mens", gender: "Men", image: "/images/men.png" },
-              { label: "Womens", gender: "Women", image: "/images/women.png" },
-              { label: "Kids", gender: "Kids", image: "/images/kids.png" },
+              { label: "Mens", gender: "Men", image: "/images/men.webp" },
+              { label: "Womens", gender: "Women", image: "/images/women.webp" },
+              { label: "Kids", gender: "Kids", image: "/images/kids.webp" },
             ].map((item) => (
               <Link
                 key={item.gender}

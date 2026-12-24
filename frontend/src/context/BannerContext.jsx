@@ -6,7 +6,7 @@ const defaultBanners = [
     title: "Sharp Lines, Zero Effort",
     subtitle:
       "Washed linen and crisp cotton oxford—cut loose to move with you from morning coffee to late nights.",
-    image: "/images/banner 1 shirt.png",
+    image: "/images/banner 1 shirt.webp",
     category: "all",
     buttonText: "Shop Shirts",
     isActive: true,
@@ -17,7 +17,7 @@ const defaultBanners = [
     title: "Built Heavy. Worn Daily.",
     subtitle:
       "Boxy, heavyweight combed cotton that holds its structure and only gets better with every wash.",
-    image: "/images/banner 2 t shirt.png",
+    image: "/images/banner 2 t shirt.webp",
     category: "all",
     buttonText: "Shop Essentials",
     isActive: true,
@@ -28,7 +28,7 @@ const defaultBanners = [
     title: "The Art of the Layer",
     subtitle:
       "Structured blazers, textured overshirts, and pleated trousers engineered for effortless depth.",
-    image: "/images/banner 3.png",
+    image: "/images/banner 3.webp",
     category: "all",
     buttonText: "Shop Outerwear",
     isActive: true,
